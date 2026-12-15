@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+  --color-cream: #FAF7F2;
+  --color-sand: #E7E0D5;
+  --color-ink: #171717;
+  --color-flame: #C83E1B;
+  --color-flame-dark: #A53013;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF7F2;
+    color: #171717;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Hide scrollbars cleanly on sticky horizontal category rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .qr-sheet-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 8cm) !important;
+    gap: 0.8cm !important;
+    justify-content: center !important;
+  }
+  .qr-card {
+    width: 8cm !important;
+    height: 8cm !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1.5px solid #171717 !important;
+    box-shadow: none !important;
+  }
+}

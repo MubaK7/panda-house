@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BellRing, CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-react';
+import { ArrowLeft, BellRing, CheckCircle2, Clock, Receipt, RefreshCw, XCircle } from 'lucide-react';
 import { CallWaiterModal } from '../components/CallWaiterModal';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { PandaLogo } from '../components/PandaLogo';
@@ -26,6 +26,7 @@ export const OrderTrackingPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [liveMode, setLiveMode] = useState<'live' | 'polling'>('polling');
   const [waiterOpen, setWaiterOpen] = useState(false);
+  const [waiterMode, setWaiterMode] = useState<'waiter' | 'bill'>('waiter');
 
   const fetchOrder = async () => {
     try {
@@ -231,11 +232,26 @@ export const OrderTrackingPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setWaiterOpen(true)}
+            onClick={() => {
+              setWaiterMode('waiter');
+              setWaiterOpen(true);
+            }}
             className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[#171717] bg-white px-5 py-3 font-bold text-[#171717] transition hover:bg-stone-100"
           >
             <BellRing className="h-4 w-4 text-[#C83E1B]" />
             <span>{t(lang, 'callWaiter')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setWaiterMode('bill');
+              setWaiterOpen(true);
+            }}
+            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-700 bg-emerald-50 px-5 py-3 font-bold text-emerald-900 transition hover:bg-emerald-100"
+          >
+            <Receipt className="h-4 w-4 text-emerald-700" />
+            <span>{t(lang, 'requestBill')}</span>
           </button>
         </div>
       </main>
@@ -246,6 +262,8 @@ export const OrderTrackingPage: React.FC = () => {
         token={token}
         tableLabel={order.table_label}
         lang={lang}
+        initialMode={waiterMode}
+        settings={settings}
       />
     </div>
   );

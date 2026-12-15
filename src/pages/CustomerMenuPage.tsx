@@ -7,6 +7,7 @@ import {
   Loader2,
   Minus,
   Plus,
+  Receipt,
   Search,
   ShoppingBag,
   Trash2,
@@ -54,6 +55,7 @@ export const CustomerMenuPage: React.FC = () => {
   const [orderError, setOrderError] = useState<string | null>(null);
 
   const [waiterModalOpen, setWaiterModalOpen] = useState(false);
+  const [waiterModalMode, setWaiterModalMode] = useState<'waiter' | 'bill'>('waiter');
 
   useEffect(() => {
     let active = true;
@@ -263,10 +265,10 @@ export const CustomerMenuPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] pb-36">
+    <div className="customer-menu min-h-screen bg-[#FAF7F2] pb-36">
       {/* Top Header */}
-      <header className="border-b border-[#E7E0D5] bg-white">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3.5">
+      <header className="border-b border-[#171717] bg-[#FAF7F2]">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <PandaLogo size={40} className="shrink-0" />
             <div className="min-w-0">
@@ -284,7 +286,7 @@ export const CustomerMenuPage: React.FC = () => {
           <div className="flex shrink-0 items-center gap-2">
             <span
               data-testid="table-badge"
-              className="font-display inline-flex min-h-[40px] items-center rounded-full bg-[#171717] px-3.5 py-1.5 text-sm font-bold text-white"
+              className="font-display inline-flex min-h-[40px] items-center border border-[#171717] bg-[#171717] px-3.5 py-1.5 text-sm font-bold text-white"
             >
               {data.table.label}
             </span>
@@ -292,47 +294,31 @@ export const CustomerMenuPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mx-auto max-w-2xl px-4 pb-3">
-          <p className="text-sm text-stone-600">{t(lang, 'welcome')}</p>
-          {data.settings.menu_notice && (
-            <p className="mt-1.5 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 border border-amber-200">
-              {data.settings.menu_notice}
-            </p>
-          )}
-          {serviceClosed && (
-            <div
-              role="alert"
-              className="mt-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-900"
-            >
-              {t(lang, 'servicePaused')}
-            </div>
-          )}
-        </div>
       </header>
 
       {/* Sticky Search + Category Rail */}
-      <div className="sticky top-0 z-20 border-b border-[#E7E0D5] bg-[#FAF7F2]/95 backdrop-blur-sm">
-        <div className="mx-auto max-w-2xl space-y-2.5 px-4 py-3">
+      <div className="sticky top-0 z-20 border-b border-[#171717] bg-[#FAF7F2]/95 backdrop-blur-sm">
+        <div className="mx-auto max-w-4xl space-y-2.5 px-4 py-3 sm:px-6">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#171717]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t(lang, 'searchPlaceholder')}
               aria-label={t(lang, 'searchPlaceholder')}
-              className="min-h-[44px] w-full rounded-2xl border border-[#E7E0D5] bg-white pr-4 pl-10 text-base text-[#171717] placeholder:text-stone-400 focus:border-[#C83E1B] focus:outline-none"
+              className="min-h-[48px] w-full border border-[#171717] bg-white pr-4 pl-11 text-base text-[#171717] placeholder:text-stone-500 focus:border-[#C83E1B] focus:outline-none focus:ring-2 focus:ring-[#C83E1B]/20"
             />
           </div>
 
-          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedCategoryId('all')}
-              className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+              className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                 selectedCategoryId === 'all'
-                  ? 'bg-[#C83E1B] text-white shadow-xs'
-                  : 'border border-[#E7E0D5] bg-white text-[#171717]'
+                  ? 'bg-[#C83E1B] text-white'
+                  : 'border border-[#171717] bg-[#FAF7F2] text-[#171717]'
               }`}
             >
               {t(lang, 'allCategories')}
@@ -344,10 +330,10 @@ export const CustomerMenuPage: React.FC = () => {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                  className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                     active
-                      ? 'bg-[#C83E1B] text-white shadow-xs'
-                      : 'border border-[#E7E0D5] bg-white text-[#171717]'
+                      ? 'bg-[#C83E1B] text-white'
+                      : 'border border-[#171717] bg-[#FAF7F2] text-[#171717]'
                   }`}
                 >
                   {lang === 'am' && cat.name_am ? cat.name_am : cat.name_en}
@@ -359,7 +345,30 @@ export const CustomerMenuPage: React.FC = () => {
       </div>
 
       {/* Menu Sections */}
-      <main className="mx-auto max-w-2xl space-y-8 px-4 pt-5">
+      <main className="mx-auto max-w-4xl px-4 pt-5 sm:px-6">
+        <section className="customer-hero mb-8 border-b border-[#171717] pb-6" aria-label="Panda House menu introduction">
+          <div className="flex items-end justify-between gap-5">
+            <div>
+              <p className="mb-2 text-xs font-black tracking-[0.18em] text-[#C83E1B] uppercase">
+                {data.table.label}
+              </p>
+              <h2 className="font-display max-w-xl text-[clamp(2.25rem,8vw,5.25rem)] leading-[0.88] font-black tracking-[-0.07em] text-[#171717] uppercase">
+                Hungry looks good on you.
+              </h2>
+            </div>
+            <PandaLogo size={84} className="hidden shrink-0 sm:block" />
+          </div>
+          {data.settings.menu_notice && (
+            <p className="mt-4 max-w-2xl border-l-4 border-[#C83E1B] pl-3 text-sm font-medium leading-relaxed text-stone-700">
+              {data.settings.menu_notice}
+            </p>
+          )}
+          {serviceClosed && (
+            <div role="alert" className="mt-4 border-2 border-[#C83E1B] bg-[#FFF1EB] px-4 py-3 text-sm font-bold text-[#8E240B]">
+              {t(lang, 'servicePaused')}
+            </div>
+          )}
+        </section>
         {groupedSections.length === 0 ? (
           <div className="rounded-3xl border border-[#E7E0D5] bg-white p-10 text-center">
             <UtensilsCrossed className="mx-auto h-10 w-10 text-stone-400" />
@@ -368,31 +377,36 @@ export const CustomerMenuPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          groupedSections.map(({ category, items }) => (
-            <section key={category.id} aria-labelledby={`cat-${category.id}`}>
-              <div className="mb-3 flex items-baseline justify-between">
+          groupedSections.map(({ category, items }, sectionIndex) => (
+            <section key={category.id} className="mb-9" aria-labelledby={`cat-${category.id}`}>
+              <div className="mb-4 flex items-end justify-between border-b-2 border-[#171717] pb-2">
                 <h2
                   id={`cat-${category.id}`}
-                  className="font-display text-xl font-bold tracking-tight text-[#171717]"
+                  className="font-display text-2xl font-black tracking-[-0.04em] text-[#171717] uppercase"
                 >
                   {lang === 'am' && category.name_am ? category.name_am : category.name_en}
                 </h2>
-                <span className="text-xs font-semibold text-stone-500">{items.length} items</span>
+                <span className="font-display text-xs font-black text-[#C83E1B]">
+                  {String(sectionIndex + 1).padStart(2, '0')} / {items.length}
+                </span>
               </div>
 
-              <div className="space-y-3">
-                {items.map((item) => {
+              <div className="menu-grid grid gap-3 sm:grid-cols-2">
+                {items.map((item, itemIndex) => {
                   const displayName =
                     lang === 'am' && item.name_am ? item.name_am : item.name_en;
                   const unavailable = !item.is_available;
+                  const isPandaPick = sectionIndex === 0 && itemIndex === 0;
 
                   return (
                     <article
                       key={item.id}
-                      className={`flex gap-3.5 rounded-2xl border p-4 transition ${
+                      className={`menu-card flex gap-3.5 border p-4 transition ${
                         unavailable
-                          ? 'border-stone-200 bg-stone-100/80 opacity-70'
-                          : 'border-[#E7E0D5] bg-white shadow-2xs'
+                          ? 'border-stone-300 bg-stone-100 opacity-70'
+                          : isPandaPick
+                            ? 'menu-card-featured border-[#171717] bg-[#FFF8F3]'
+                            : 'border-[#171717] bg-white'
                       }`}
                     >
                       {item.image_url ? (
@@ -427,6 +441,11 @@ export const CustomerMenuPage: React.FC = () => {
                               {item.description}
                             </p>
                           )}
+                          {isPandaPick && (
+                            <span className="mt-2 inline-block border border-[#C83E1B] px-2 py-0.5 text-[10px] font-black tracking-[0.12em] text-[#C83E1B] uppercase">
+                              Panda pick
+                            </span>
+                          )}
                         </div>
 
                         <div className="mt-3 flex items-center justify-between gap-2">
@@ -460,13 +479,16 @@ export const CustomerMenuPage: React.FC = () => {
         )}
       </main>
 
-      {/* Fixed Bottom Action Dock (Cart + Always-Visible Call Waiter) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E7E0D5] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center gap-2.5">
+      {/* Fixed Bottom Action Dock (Cart + Always-Visible Call Waiter & Request Bill) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E7E0D5] bg-white/95 px-3 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md sm:px-4">
+        <div className="mx-auto flex max-w-4xl items-center gap-2">
           <button
             type="button"
-            onClick={() => setWaiterModalOpen(true)}
-            className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-[#171717] bg-white px-4 py-2.5 text-sm font-bold text-[#171717] transition hover:bg-stone-100"
+            onClick={() => {
+              setWaiterModalMode('waiter');
+              setWaiterModalOpen(true);
+            }}
+            className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border-2 border-[#171717] bg-white px-3 py-2.5 text-xs font-bold text-[#171717] transition hover:bg-stone-100 sm:px-4 sm:text-sm"
           >
             <BellRing className="h-4 w-4 text-[#C83E1B]" />
             <span>{t(lang, 'callWaiter')}</span>
@@ -474,18 +496,30 @@ export const CustomerMenuPage: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => {
+              setWaiterModalMode('bill');
+              setWaiterModalOpen(true);
+            }}
+            className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border-2 border-emerald-700 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 sm:px-4 sm:text-sm"
+          >
+            <Receipt className="h-4 w-4 text-emerald-700" />
+            <span>{t(lang, 'requestBill')}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setCartOpen(true)}
             disabled={cartSummary.count === 0}
-            className="flex min-h-[50px] flex-1 items-center justify-between rounded-2xl bg-[#C83E1B] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#A53013] disabled:bg-stone-300 disabled:text-stone-600"
+            className="flex min-h-[50px] flex-1 items-center justify-between rounded-2xl bg-[#C83E1B] px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#A53013] disabled:bg-stone-300 disabled:text-stone-600 sm:px-5 sm:text-sm"
           >
-            <span className="inline-flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4" />
-              <span>
+            <span className="inline-flex items-center gap-1.5 sm:gap-2">
+              <ShoppingBag className="h-4 w-4 shrink-0" />
+              <span className="truncate">
                 {t(lang, 'viewOrder')} · {cartSummary.count}{' '}
                 {cartSummary.count === 1 ? t(lang, 'itemCount') : t(lang, 'itemsCount')}
               </span>
             </span>
-            <span className="font-display text-base">
+            <span className="font-display shrink-0 pl-1 text-sm sm:text-base">
               {formatMoney(cartSummary.total, currency)}
             </span>
           </button>
@@ -795,6 +829,8 @@ export const CustomerMenuPage: React.FC = () => {
         token={token}
         tableLabel={data.table.label}
         lang={lang}
+        initialMode={waiterModalMode}
+        settings={data.settings}
       />
     </div>
   );

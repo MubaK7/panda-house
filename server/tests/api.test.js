@@ -132,7 +132,7 @@ describe('Panda House QR Ordering API', () => {
     assert.equal(trackRes.data.order.order_no, createdOrderNo);
   });
 
-  it('creates waiter call for table 8 and enforces staff auth on protected routes', async () => {
+  it('creates waiter and bill requests for table 8 and enforces staff auth on protected routes', async () => {
     const callRes = await jsonFetch(`/api/t/${table8Token}/call-waiter`, {
       method: 'POST',
       body: { reason: 'Ready for the bill', note: 'Telebirr' },
@@ -140,6 +140,15 @@ describe('Panda House QR Ordering API', () => {
     assert.equal(callRes.status, 201);
     assert.equal(callRes.data.call.table_number, 8);
     assert.equal(callRes.data.call.status, 'pending');
+
+    const billRes = await jsonFetch(`/api/t/${table8Token}/request-bill`, {
+      method: 'POST',
+      body: { paymentMethod: 'Telebirr', note: 'Bring receipt' },
+    });
+    assert.equal(billRes.status, 201);
+    assert.equal(billRes.data.call.table_number, 8);
+    assert.equal(billRes.data.call.reason, 'Bill Request');
+    assert.equal(billRes.data.call.note, 'Pay via Telebirr · Bring receipt');
 
     const unauth = await jsonFetch('/api/staff/board');
     assert.equal(unauth.status, 401);

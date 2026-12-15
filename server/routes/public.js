@@ -170,6 +170,24 @@ export function createPublicRouter(db, hub, options = {}) {
     res.on('close', () => clearInterval(heartbeat));
   });
 
+  function submitTableCall(table, reason, note) {
+    const info = db
+      .prepare("INSERT INTO waiter_calls (table_id, reason, note, status) VALUES (?, ?, ?, 'pending')")
+      .run(table.id, reason, note);
+
+    const callRecord = db
+      .prepare(
+        `SELECT wc.*, dt.number AS table_number, dt.label AS table_label
+         FROM waiter_calls wc
+         JOIN dining_tables dt ON dt.id = wc.table_id
+         WHERE wc.id = ?`
+      )
+      .get(Number(info.lastInsertRowid));
+
+    hub.broadcastStaff('waiter_call', callRecord);
+    return callRecord;
+  }
+
   // Call a waiter from the table
   router.post(
     '/t/:token/call-waiter',
@@ -185,20 +203,31 @@ export function createPublicRouter(db, hub, options = {}) {
         return res.status(400).json({ error: 'Please select a reason for calling the waiter.' });
       }
 
-      const info = db
-        .prepare("INSERT INTO waiter_calls (table_id, reason, note, status) VALUES (?, ?, ?, 'pending')")
-        .run(table.id, reason, note);
+      const callRecord = submitTableCall(table, reason, note);
+      return res.status(201).json({ call: callRecord });
+    }
+  );
 
-      const callRecord = db
-        .prepare(
-          `SELECT wc.*, dt.number AS table_number, dt.label AS table_label
-           FROM waiter_calls wc
-           JOIN dining_tables dt ON dt.id = wc.table_id
-           WHERE wc.id = ?`
-        )
-        .get(Number(info.lastInsertRowid));
+  // Request the bill from the table (with optional payment preference and note)
+  router.post(
+    '/t/:token/request-bill',
+    waiterCallLimiter((req) => `call:${req.params.token}`),
+    (req, res) => {
+      const table = resolveActiveTable(req.params.token);
+      if (!table) {
+        return res.status(404).json({ error: 'Table QR code is invalid or disabled.' });
+      }
+      const paymentMethod = String(req.body?.paymentMethod || '').trim().slice(0, 40);
+      const rawNote = String(req.body?.note || '').trim().slice(0, 150);
+      const combinedNote = [
+        paymentMethod ? `Pay via ${paymentMethod}` : '',
+        rawNote,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+        .slice(0, 200);
 
-      hub.broadcastStaff('waiter_call', callRecord);
+      const callRecord = submitTableCall(table, 'Bill Request', combinedNote);
       return res.status(201).json({ call: callRecord });
     }
   );

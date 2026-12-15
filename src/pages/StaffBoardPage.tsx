@@ -7,6 +7,7 @@ import {
   LogOut,
   PlusCircle,
   Radio,
+  Receipt,
   ShieldCheck,
   SlidersHorizontal,
   Volume2,
@@ -368,7 +369,7 @@ export const StaffBoardPage: React.FC = () => {
                 }`}
               />
               <h2 className="font-display text-lg font-bold text-[#171717]">
-                Waiter Requests ({pendingCalls.length} pending)
+                Waiter &amp; Bill Requests ({pendingCalls.length} pending)
               </h2>
             </div>
             {recentAnsweredCalls.length > 0 && (
@@ -380,37 +381,49 @@ export const StaffBoardPage: React.FC = () => {
 
           {pendingCalls.length === 0 ? (
             <p className="mt-2 text-sm text-stone-600">
-              No pending waiter calls right now.
+              No pending waiter or bill requests right now.
             </p>
           ) : (
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {pendingCalls.map((call) => (
-                <div
-                  key={call.id}
-                  className="flex items-start justify-between gap-3 rounded-2xl border border-[#C83E1B]/40 bg-white p-4 shadow-2xs"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-display rounded-lg bg-[#171717] px-2.5 py-1 text-sm font-bold text-white">
-                        {call.table_label}
-                      </span>
-                      <span className="text-xs font-semibold text-stone-500">
-                        {formatTimeAgo(call.created_at)}
-                      </span>
-                    </div>
-                    <p className="mt-2 font-semibold text-[#171717]">{call.reason}</p>
-                    {call.note && <p className="mt-0.5 text-xs text-stone-600">Note: {call.note}</p>}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleAnswerCall(call.id)}
-                    className="inline-flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800"
+              {pendingCalls.map((call) => {
+                const isBill =
+                  call.reason === 'Bill Request' || call.reason === 'Ready for the bill';
+                return (
+                  <div
+                    key={call.id}
+                    className={`flex items-start justify-between gap-3 rounded-2xl border bg-white p-4 shadow-2xs ${
+                      isBill ? 'border-emerald-500 ring-1 ring-emerald-200' : 'border-[#C83E1B]/40'
+                    }`}
                   >
-                    <Check className="h-4 w-4" />
-                    <span>Mark Handled</span>
-                  </button>
-                </div>
-              ))}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-display rounded-lg bg-[#171717] px-2.5 py-1 text-sm font-bold text-white">
+                          {call.table_label}
+                        </span>
+                        {isBill && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900 uppercase">
+                            <Receipt className="h-3 w-3" />
+                            Bill Request
+                          </span>
+                        )}
+                        <span className="text-xs font-semibold text-stone-500">
+                          {formatTimeAgo(call.created_at)}
+                        </span>
+                      </div>
+                      <p className="mt-2 font-semibold text-[#171717]">{call.reason}</p>
+                      {call.note && <p className="mt-0.5 text-xs text-stone-600">Note: {call.note}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleAnswerCall(call.id)}
+                      className="inline-flex min-h-[42px] shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-800"
+                    >
+                      <Check className="h-4 w-4" />
+                      <span>Mark Handled</span>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

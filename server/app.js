@@ -28,7 +28,7 @@ export function createApp(options = {}) {
 
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '512kb' }));
+  app.use(express.json({ limit: '2mb' }));
 
   app.get('/api/health', (req, res) => {
     res.json({ ok: true, service: 'panda-house' });

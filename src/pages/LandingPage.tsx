@@ -92,30 +92,48 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E7E0D5] bg-[#FAF7F2] p-5 lg:col-span-5">
-            <h3 className="font-display text-sm font-bold tracking-wider text-stone-500 uppercase">
-              Three Role Portals
-            </h3>
-            <ul className="mt-4 space-y-3 text-sm">
-              <li className="rounded-xl border border-[#E7E0D5] bg-white p-3.5">
-                <strong className="block text-[#171717]">1. Customer Mobile Menu (/t/:token)</strong>
-                <span className="text-stone-600">
-                  Table-locked QR menu, EN/አማ toggle, options &amp; add-ons, live status &amp; Call Waiter.
+          <div className="space-y-4 lg:col-span-5">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E7E0D5] bg-[#171717] shadow-sm">
+              <img
+                src="/images/hero-burger.jpg"
+                alt="Panda House signature double cheeseburger"
+                className="h-56 w-full object-cover sm:h-64"
+              />
+              <div className="flex items-center justify-between bg-[#171717]/95 px-4 py-2.5 text-xs text-white">
+                <span className="font-display font-bold tracking-wide uppercase">
+                  Home of Juicy Burgers
                 </span>
-              </li>
-              <li className="rounded-xl border border-[#E7E0D5] bg-white p-3.5">
-                <strong className="block text-[#171717]">2. Staff Live Board (/staff)</strong>
-                <span className="text-stone-600">
-                  Real-time order alerts with chime, status updates, waiter calls, manual walk-in orders.
+                <span className="rounded-full bg-[#C83E1B] px-2.5 py-0.5 font-bold">
+                  Fresh to Order
                 </span>
-              </li>
-              <li className="rounded-xl border border-[#E7E0D5] bg-white p-3.5">
-                <strong className="block text-[#171717]">3. Manager Console (/admin)</strong>
-                <span className="text-stone-600">
-                  Menu CRUD, staff accounts, printable 8×8 cm table QR sheets, sales reports &amp; CSV export.
-                </span>
-              </li>
-            </ul>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E7E0D5] bg-[#FAF7F2] p-5">
+              <h3 className="font-display text-sm font-bold tracking-wider text-stone-500 uppercase">
+                Three Role Portals
+              </h3>
+              <ul className="mt-3 space-y-2.5 text-sm">
+                <li className="rounded-xl border border-[#E7E0D5] bg-white p-3">
+                  <strong className="block text-[#171717]">1. Customer Mobile Menu (/t/:token)</strong>
+                  <span className="text-stone-600">
+                    Table-locked QR menu, EN/አማ toggle, options &amp; add-ons, Call Waiter &amp; Bill Request.
+                  </span>
+                </li>
+                <li className="rounded-xl border border-[#E7E0D5] bg-white p-3">
+                  <strong className="block text-[#171717]">2. Staff Live Board (/staff)</strong>
+                  <span className="text-stone-600">
+                    Real-time order alerts with chime, status updates, waiter &amp; bill calls, walk-in orders.
+                  </span>
+                </li>
+                <li className="rounded-xl border border-[#E7E0D5] bg-white p-3">
+                  <strong className="block text-[#171717]">3. Manager Console (/admin)</strong>
+                  <span className="text-stone-600">
+                    Menu &amp; photo uploads, staff accounts, printable 8×8 cm QR cards, sales reports &amp; CSV export.
+                  </span>
+                </li>
+              </ul>
+            </div>
           </div>
         </section>
 

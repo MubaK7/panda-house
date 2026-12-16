@@ -217,7 +217,8 @@ describe('Panda House QR Ordering API', () => {
     assert.equal(login.data.user.role, 'manager');
     managerCookie = login.cookie;
 
-    // Create new menu item
+    // Create new menu item with uploaded image data URL
+    const samplePhoto = 'data:image/webp;base64,' + 'A'.repeat(1200);
     const createItem = await jsonFetch('/api/admin/items', {
       method: 'POST',
       cookie: managerCookie,
@@ -226,10 +227,12 @@ describe('Panda House QR Ordering API', () => {
         name_en: 'Panda Crispy Chicken',
         price: 450,
         description: 'Crispy fried chicken breast burger',
+        image_url: samplePhoto,
       },
     });
     assert.equal(createItem.status, 201);
     assert.equal(createItem.data.item.name_en, 'Panda Crispy Chicken');
+    assert.equal(createItem.data.item.image_url, samplePhoto);
 
     // Reports & CSV export
     const reports = await jsonFetch('/api/admin/reports?period=today', { cookie: managerCookie });

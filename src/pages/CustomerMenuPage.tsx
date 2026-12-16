@@ -347,22 +347,30 @@ export const CustomerMenuPage: React.FC = () => {
       {/* Menu Sections */}
       <main className="mx-auto max-w-4xl px-4 pt-5 sm:px-6">
         <section className="customer-hero mb-8 border-b border-[#171717] pb-6" aria-label="Panda House menu introduction">
-          <div className="flex items-end justify-between gap-5">
-            <div>
+          <div className="grid items-center gap-5 sm:grid-cols-12">
+            <div className="sm:col-span-7">
               <p className="mb-2 text-xs font-black tracking-[0.18em] text-[#C83E1B] uppercase">
                 {data.table.label}
               </p>
-              <h2 className="font-display max-w-xl text-[clamp(2.25rem,8vw,5.25rem)] leading-[0.88] font-black tracking-[-0.07em] text-[#171717] uppercase">
+              <h2 className="font-display text-[clamp(2.15rem,7.5vw,4.5rem)] leading-[0.88] font-black tracking-[-0.06em] text-[#171717] uppercase">
                 Hungry looks good on you.
               </h2>
+              {data.settings.menu_notice && (
+                <p className="mt-4 border-l-4 border-[#C83E1B] pl-3 text-sm font-medium leading-relaxed text-stone-700">
+                  {data.settings.menu_notice}
+                </p>
+              )}
             </div>
-            <PandaLogo size={84} className="hidden shrink-0 sm:block" />
+            <div className="sm:col-span-5">
+              <div className="overflow-hidden rounded-2xl border-2 border-[#171717] bg-[#171717] shadow-md">
+                <img
+                  src="/images/hero-burger.jpg"
+                  alt="Panda House signature double cheeseburger"
+                  className="h-44 w-full object-cover sm:h-52"
+                />
+              </div>
+            </div>
           </div>
-          {data.settings.menu_notice && (
-            <p className="mt-4 max-w-2xl border-l-4 border-[#C83E1B] pl-3 text-sm font-medium leading-relaxed text-stone-700">
-              {data.settings.menu_notice}
-            </p>
-          )}
           {serviceClosed && (
             <div role="alert" className="mt-4 border-2 border-[#C83E1B] bg-[#FFF1EB] px-4 py-3 text-sm font-bold text-[#8E240B]">
               {t(lang, 'servicePaused')}

@@ -122,13 +122,22 @@ export function createAdminRouter(db, hub) {
     return res.json({ items });
   });
 
+  function sanitizeImageUrl(raw) {
+    const val = String(raw || '').trim();
+    if (!val) return '';
+    if (val.startsWith('data:image/')) {
+      return val.length <= 450000 ? val : val.slice(0, 450000);
+    }
+    return val.slice(0, 1000);
+  }
+
   router.post('/items', (req, res) => {
     const categoryId = Number(req.body?.category_id);
     const nameEn = String(req.body?.name_en || '').trim().slice(0, 100);
     const nameAm = String(req.body?.name_am || '').trim().slice(0, 100);
     const description = String(req.body?.description || '').trim().slice(0, 300);
     const price = Number(req.body?.price);
-    const imageUrl = String(req.body?.image_url || '').trim().slice(0, 500);
+    const imageUrl = sanitizeImageUrl(req.body?.image_url);
     const isAvailable = req.body?.is_available !== false ? 1 : 0;
     const isActive = req.body?.is_active !== false ? 1 : 0;
     const isAddon = req.body?.is_addon ? 1 : 0;
@@ -206,7 +215,7 @@ export function createAdminRouter(db, hub) {
         : existing.description;
     const price = req.body?.price !== undefined ? Number(req.body.price) : Number(existing.price);
     const imageUrl =
-      req.body?.image_url !== undefined ? String(req.body.image_url).trim().slice(0, 500) : existing.image_url;
+      req.body?.image_url !== undefined ? sanitizeImageUrl(req.body.image_url) : existing.image_url;
     const isAvailable =
       req.body?.is_available !== undefined ? (req.body.is_available ? 1 : 0) : existing.is_available;
     const isActive =

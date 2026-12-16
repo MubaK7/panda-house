@@ -117,8 +117,8 @@ export const PrintableQrSheetPage: React.FC = () => {
             />
 
             <div>
-              <p className="text-[11px] font-semibold tracking-wide text-stone-600 uppercase">
-                Scan to see the menu and order
+              <p className="font-display text-xs font-extrabold tracking-widest text-[#C83E1B] uppercase">
+                SCAN ME TO ORDER
               </p>
               <p className="font-display mt-0.5 text-2xl font-extrabold text-[#171717]">
                 {table.label}

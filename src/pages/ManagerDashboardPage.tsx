@@ -11,6 +11,7 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  ImagePlus,
   LogOut,
   Plus,
   Printer,
@@ -20,6 +21,7 @@ import {
   Trash2,
   Users,
   UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import { Modal } from '../components/Modal';
 import { PandaLogo } from '../components/PandaLogo';
@@ -522,20 +524,31 @@ export const ManagerDashboardPage: React.FC = () => {
                   {items.map((item) => (
                     <tr key={item.id} className={!item.is_active ? 'bg-stone-50 opacity-70' : ''}>
                       <td className="px-4 py-3">
-                        <p className="font-bold text-[#171717]">
-                          {item.name_en}
-                          {item.needs_price_confirm && (
-                            <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
-                              Confirm *
-                            </span>
-                          )}
-                          {item.is_addon && (
-                            <span className="ml-1.5 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-900">
-                              Add-on
-                            </span>
-                          )}
-                        </p>
-                        {item.name_am && <p className="text-xs text-stone-500">{item.name_am}</p>}
+                        <div className="flex items-center gap-3">
+                          {item.image_url ? (
+                            <img
+                              src={item.image_url}
+                              alt={item.name_en}
+                              className="h-11 w-11 shrink-0 rounded-xl border border-[#E7E0D5] object-cover"
+                            />
+                          ) : null}
+                          <div>
+                            <p className="font-bold text-[#171717]">
+                              {item.name_en}
+                              {item.needs_price_confirm && (
+                                <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                                  Confirm *
+                                </span>
+                              )}
+                              {item.is_addon && (
+                                <span className="ml-1.5 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-900">
+                                  Add-on
+                                </span>
+                              )}
+                            </p>
+                            {item.name_am && <p className="text-xs text-stone-500">{item.name_am}</p>}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-stone-700">{item.category_name}</td>
                       <td className="font-display px-4 py-3 font-bold text-[#C83E1B]">
@@ -1104,14 +1117,72 @@ export const ManagerDashboardPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold">Photo URL (optional)</label>
-              <input
-                type="url"
-                value={itemForm.image_url}
-                onChange={(e) => setItemForm({ ...itemForm, image_url: e.target.value })}
-                placeholder="https://..."
-                className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
-              />
+              <label className="mb-1 block text-xs font-bold">Photo URL or Upload (optional)</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={itemForm.image_url.startsWith('data:image/') ? 'Uploaded image ready' : itemForm.image_url}
+                  onChange={(e) => setItemForm({ ...itemForm, image_url: e.target.value })}
+                  readOnly={itemForm.image_url.startsWith('data:image/')}
+                  placeholder="https://... or upload"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+                />
+                <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#171717] bg-[#FAF7F2] px-3 text-xs font-bold text-[#171717] hover:bg-stone-200">
+                  <ImagePlus className="h-4 w-4 text-[#C83E1B]" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const img = new Image();
+                        img.onload = () => {
+                          const maxDim = 480;
+                          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                          const canvas = document.createElement('canvas');
+                          canvas.width = Math.max(1, Math.round(img.width * scale));
+                          canvas.height = Math.max(1, Math.round(img.height * scale));
+                          const ctx = canvas.getContext('2d');
+                          if (!ctx) return;
+                          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                          const compressed = canvas.toDataURL('image/webp', 0.82);
+                          setItemForm((prev) => ({
+                            ...prev,
+                            image_url: compressed.startsWith('data:image/webp')
+                              ? compressed
+                              : canvas.toDataURL('image/jpeg', 0.82),
+                          }));
+                        };
+                        img.src = String(reader.result || '');
+                      };
+                      reader.readAsDataURL(file);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+              {itemForm.image_url && (
+                <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#E7E0D5] bg-white p-2">
+                  <img
+                    src={itemForm.image_url}
+                    alt="Item preview"
+                    className="h-12 w-12 rounded-lg object-cover"
+                  />
+                  <span className="flex-1 truncate text-xs text-stone-600">Preview</span>
+                  <button
+                    type="button"
+                    onClick={() => setItemForm({ ...itemForm, image_url: '' })}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50"
+                    aria-label="Remove item photo"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
           <div>
@@ -1215,11 +1286,25 @@ export const ManagerDashboardPage: React.FC = () => {
       >
         {qrPreview && (
           <div className="space-y-4 text-center">
-            <img
-              src={qrPreview.dataUrl}
-              alt={`QR code for ${qrPreview.table.label}`}
-              className="mx-auto h-64 w-64 rounded-2xl border border-[#E7E0D5] bg-white p-2"
-            />
+            <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#171717] bg-white p-4">
+              <div className="mb-2 flex items-center gap-2">
+                <PandaLogo size={26} />
+                <span className="font-display text-sm font-bold text-[#171717]">
+                  {settings.restaurant_name || 'Panda House'}
+                </span>
+              </div>
+              <img
+                src={qrPreview.dataUrl}
+                alt={`QR code for ${qrPreview.table.label}`}
+                className="h-56 w-56 object-contain"
+              />
+              <p className="font-display mt-2 text-xs font-extrabold tracking-widest text-[#C83E1B] uppercase">
+                SCAN ME TO ORDER
+              </p>
+              <p className="font-display text-xl font-extrabold text-[#171717]">
+                {qrPreview.table.label}
+              </p>
+            </div>
             <p className="break-all rounded-xl bg-white p-2.5 font-mono text-xs text-stone-600">
               {qrPreview.url}
             </p>

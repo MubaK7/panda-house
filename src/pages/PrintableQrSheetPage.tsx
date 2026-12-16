@@ -70,7 +70,7 @@ export const PrintableQrSheetPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] px-4 py-8">
-      <div className="no-print mx-auto mb-6 flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E0D5] bg-white p-4">
+      <div className="no-print mx-auto mb-6 flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E0D5] bg-white p-4">
         <div className="flex items-center gap-3">
           <Link
             to="/admin"
@@ -97,7 +97,7 @@ export const PrintableQrSheetPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="qr-sheet-grid mx-auto grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
+      <div className="qr-sheet-grid mx-auto grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ table, qrDataUrl }) => (
           <div
             key={table.id}

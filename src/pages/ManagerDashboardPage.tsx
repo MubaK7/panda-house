@@ -531,7 +531,7 @@ export const ManagerDashboardPage: React.FC = () => {
                 onChange={(e) =>
                   setMenuCategoryFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
                 }
-                className="min-h-[44px] rounded-2xl border border-[#E7E0D5] bg-white px-4 text-sm font-semibold text-[#171717]"
+                className="h-11 rounded-2xl border border-[#E7E0D5] bg-white px-4 py-2 text-sm font-semibold text-[#171717]"
               >
                 <option value="all">All categories ({items.length})</option>
                 {categories.map((c) => (

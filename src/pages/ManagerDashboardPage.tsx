@@ -17,6 +17,7 @@ import {
   Printer,
   QrCode,
   RefreshCw,
+  Search,
   Settings,
   Trash2,
   Users,
@@ -69,6 +70,10 @@ export const ManagerDashboardPage: React.FC = () => {
   const [settings, setSettings] = useState<SettingsMap>({});
   const [reportPeriod, setReportPeriod] = useState<'today' | 'week' | 'month'>('today');
   const [report, setReport] = useState<ReportPayload | null>(null);
+
+  // Menu filter state
+  const [menuSearch, setMenuSearch] = useState('');
+  const [menuCategoryFilter, setMenuCategoryFilter] = useState<number | 'all'>('all');
 
   // Item modal
   const [itemModalOpen, setItemModalOpen] = useState(false);
@@ -508,6 +513,35 @@ export const ManagerDashboardPage: React.FC = () => {
               </div>
             </div>
 
+            <div className="flex flex-wrap gap-3">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                <input
+                  type="search"
+                  value={menuSearch}
+                  onChange={(e) => setMenuSearch(e.target.value)}
+                  placeholder="Search menu items..."
+                  aria-label="Search menu items"
+                  className="min-h-[44px] w-full rounded-2xl border border-[#E7E0D5] bg-white pr-4 pl-10 text-sm text-[#171717] focus:border-[#C83E1B] focus:outline-none focus:ring-2 focus:ring-[#C83E1B]/30"
+                />
+              </div>
+              <select
+                aria-label="Filter by category"
+                value={menuCategoryFilter}
+                onChange={(e) =>
+                  setMenuCategoryFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
+                }
+                className="min-h-[44px] rounded-2xl border border-[#E7E0D5] bg-white px-4 text-sm font-semibold text-[#171717]"
+              >
+                <option value="all">All categories ({items.length})</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name_en}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="overflow-x-auto rounded-3xl border border-[#E7E0D5] bg-white shadow-2xs">
               <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                 <thead className="border-b border-[#E7E0D5] bg-[#FAF7F2] text-xs font-bold tracking-wider text-stone-600 uppercase">
@@ -521,7 +555,20 @@ export const ManagerDashboardPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E7E0D5]">
-                  {items.map((item) => (
+                  {items
+                    .filter((item) => {
+                      if (menuCategoryFilter !== 'all' && item.category_id !== menuCategoryFilter) {
+                        return false;
+                      }
+                      const q = menuSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        item.name_en.toLowerCase().includes(q) ||
+                        item.name_am.toLowerCase().includes(q) ||
+                        (item.category_name || '').toLowerCase().includes(q)
+                      );
+                    })
+                    .map((item) => (
                     <tr key={item.id} className={!item.is_active ? 'bg-stone-50 opacity-70' : ''}>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -599,11 +646,11 @@ export const ManagerDashboardPage: React.FC = () => {
                         </button>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="inline-flex gap-1.5">
+                        <div className="inline-flex gap-2">
                           <button
                             type="button"
                             onClick={() => openEditItem(item)}
-                            className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#E7E0D5] px-3 text-xs font-bold text-[#171717] hover:bg-stone-100"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E7E0D5] px-3.5 text-xs font-bold text-[#171717] hover:bg-stone-100"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             <span>Edit</span>
@@ -612,7 +659,7 @@ export const ManagerDashboardPage: React.FC = () => {
                             type="button"
                             onClick={() => handleDeleteItem(item)}
                             aria-label={`Delete ${item.name_en}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50"
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -696,25 +743,25 @@ export const ManagerDashboardPage: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-1.5">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => openQrModal(tbl)}
-                      className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-xl bg-[#171717] px-2.5 text-xs font-bold text-white hover:bg-[#C83E1B]"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#171717] px-3 text-xs font-bold text-white hover:bg-[#C83E1B]"
                     >
-                      <QrCode className="h-3.5 w-3.5" />
+                      <QrCode className="h-4 w-4" />
                       <span>QR / PNG</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => copyTableUrl(tbl)}
                       aria-label={`Copy link for ${tbl.label}`}
-                      className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[#E7E0D5] px-2.5 text-xs font-bold hover:bg-stone-100"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E7E0D5] px-2.5 text-xs font-bold hover:bg-stone-100"
                     >
                       {copiedId === tbl.id ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <Check className="h-4 w-4 text-emerald-700" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-4 w-4" />
                       )}
                     </button>
                     <button
@@ -722,9 +769,9 @@ export const ManagerDashboardPage: React.FC = () => {
                       onClick={() => handleRegenerateToken(tbl)}
                       title="Regenerate QR token"
                       aria-label={`Regenerate QR token for ${tbl.label}`}
-                      className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
+                      <RefreshCw className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
@@ -1176,7 +1223,7 @@ export const ManagerDashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setItemForm({ ...itemForm, image_url: '' })}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-rose-700 hover:bg-rose-50"
                     aria-label="Remove item photo"
                   >
                     <X className="h-4 w-4" />

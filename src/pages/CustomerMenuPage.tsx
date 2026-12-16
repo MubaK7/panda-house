@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   Trash2,
   UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import { CallWaiterModal } from '../components/CallWaiterModal';
 import { LanguageToggle } from '../components/LanguageToggle';
@@ -265,7 +266,13 @@ export const CustomerMenuPage: React.FC = () => {
   }
 
   return (
-    <div className="customer-menu min-h-screen bg-[#FAF7F2] pb-36">
+    <div className="customer-menu min-h-dvh bg-[#FAF7F2] pb-36">
+      <a
+        href="#menu-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[#171717] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
+      >
+        Skip to menu
+      </a>
       {/* Top Header */}
       <header className="border-b border-[#171717] bg-[#FAF7F2]">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
@@ -307,15 +314,25 @@ export const CustomerMenuPage: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t(lang, 'searchPlaceholder')}
               aria-label={t(lang, 'searchPlaceholder')}
-              className="min-h-[48px] w-full border border-[#171717] bg-white pr-4 pl-11 text-base text-[#171717] placeholder:text-stone-500 focus:border-[#C83E1B] focus:outline-none focus:ring-2 focus:ring-[#C83E1B]/20"
+              className="min-h-[48px] w-full border border-[#171717] bg-white pr-12 pl-11 text-base text-[#171717] placeholder:text-stone-600 focus:border-[#C83E1B] focus:outline-none focus:ring-2 focus:ring-[#C83E1B]/30"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-stone-700 hover:bg-stone-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
 
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setSelectedCategoryId('all')}
-              className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
+              className={`min-h-[44px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                 selectedCategoryId === 'all'
                   ? 'bg-[#C83E1B] text-white'
                   : 'border border-[#171717] bg-[#FAF7F2] text-[#171717]'
@@ -330,7 +347,7 @@ export const CustomerMenuPage: React.FC = () => {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategoryId(cat.id)}
-                  className={`min-h-[40px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                  className={`min-h-[44px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                     active
                       ? 'bg-[#C83E1B] text-white'
                       : 'border border-[#171717] bg-[#FAF7F2] text-[#171717]'
@@ -345,7 +362,7 @@ export const CustomerMenuPage: React.FC = () => {
       </div>
 
       {/* Menu Sections */}
-      <main className="mx-auto max-w-4xl px-4 pt-5 sm:px-6">
+      <main id="menu-main" className="mx-auto max-w-4xl px-4 pt-5 sm:px-6">
         <section className="customer-hero mb-8 border-b border-[#171717] pb-6" aria-label="Panda House menu introduction">
           <div className="grid items-center gap-5 sm:grid-cols-12">
             <div className="sm:col-span-7">
@@ -740,12 +757,12 @@ export const CustomerMenuPage: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1 rounded-xl border border-[#E7E0D5] bg-[#FAF7F2] p-0.5">
+                    <div className="flex items-center gap-1.5 rounded-xl border border-[#E7E0D5] bg-[#FAF7F2] p-0.5">
                       <button
                         type="button"
                         aria-label="Decrease item quantity"
                         onClick={() => updateCartQty(entry.key, -1)}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white"
                       >
                         {entry.quantity === 1 ? (
                           <Trash2 className="h-4 w-4 text-rose-600" />
@@ -760,7 +777,7 @@ export const CustomerMenuPage: React.FC = () => {
                         type="button"
                         aria-label="Increase item quantity"
                         onClick={() => updateCartQty(entry.key, 1)}
-                        className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white"
                       >
                         <Plus className="h-4 w-4" />
                       </button>

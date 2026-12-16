@@ -365,12 +365,17 @@ export const StaffBoardPage: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <BellRing
                 className={`h-5 w-5 ${
-                  pendingCalls.length > 0 ? 'animate-bounce text-[#C83E1B]' : 'text-stone-400'
+                  pendingCalls.length > 0 ? 'text-[#C83E1B]' : 'text-stone-500'
                 }`}
               />
               <h2 className="font-display text-lg font-bold text-[#171717]">
                 Waiter &amp; Bill Requests ({pendingCalls.length} pending)
               </h2>
+              {pendingCalls.length > 0 && (
+                <span className="rounded-full bg-[#C83E1B] px-2.5 py-0.5 text-xs font-bold text-white">
+                  Action Needed
+                </span>
+              )}
             </div>
             {recentAnsweredCalls.length > 0 && (
               <span className="text-xs font-medium text-stone-500">
@@ -730,26 +735,28 @@ export const StaffBoardPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
+                        aria-label={`Decrease quantity of ${item.name_en}`}
                         onClick={() =>
                           setManualQuantities((prev) => ({
                             ...prev,
                             [item.id]: Math.max(0, (prev[item.id] || 0) - 1),
                           }))
                         }
-                        className="h-9 w-9 rounded-lg border border-[#E7E0D5] bg-white font-bold"
+                        className="h-11 w-11 rounded-xl border border-[#E7E0D5] bg-white font-bold"
                       >
                         −
                       </button>
-                      <span className="font-display w-6 text-center text-sm font-bold">{qty}</span>
+                      <span className="font-display w-7 text-center text-sm font-bold">{qty}</span>
                       <button
                         type="button"
+                        aria-label={`Increase quantity of ${item.name_en}`}
                         onClick={() =>
                           setManualQuantities((prev) => ({
                             ...prev,
                             [item.id]: Math.min(30, (prev[item.id] || 0) + 1),
                           }))
                         }
-                        className="h-9 w-9 rounded-lg border border-[#E7E0D5] bg-white font-bold"
+                        className="h-11 w-11 rounded-xl border border-[#E7E0D5] bg-white font-bold"
                       >
                         +
                       </button>

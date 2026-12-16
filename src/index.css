@@ -19,9 +19,18 @@
   }
 
   body {
-    min-height: 100vh;
+    min-height: 100dvh;
     font-size: 16px;
     line-height: 1.5;
+  }
+
+  button,
+  a[href],
+  select,
+  input,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   button:not(:disabled),
@@ -29,6 +38,11 @@
   select:not(:disabled),
   [role="button"] {
     cursor: pointer;
+  }
+
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #C83E1B;
+    outline-offset: 2px;
   }
 }
 

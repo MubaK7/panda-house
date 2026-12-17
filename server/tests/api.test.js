@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createApp } from '../app.js';
+import { toPostgresSql } from '../db-adapter.js';
 
 let server;
 let db;
@@ -32,7 +33,7 @@ async function jsonFetch(urlPath, { method = 'GET', body, cookie } = {}) {
 before(async () => {
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'panda-house-test-'));
   const dbPath = path.join(tempDir, 'test.db');
-  const created = createApp({
+  const created = await createApp({
     dbPath,
     rateLimits: { orderMaxRequests: 100, waiterCallMaxRequests: 100, loginMaxRequests: 100 },
   });
@@ -52,7 +53,7 @@ after(async () => {
     await new Promise((resolve) => server.close(resolve));
   }
   if (db) {
-    db.close();
+    await db.close();
   }
   if (tempDir) {
     fs.rmSync(tempDir, { recursive: true, force: true });
@@ -260,5 +261,15 @@ describe('Panda House QR Ordering API', () => {
     const newQrCheck = await jsonFetch(`/api/t/${regen.data.table.qr_token}`);
     assert.equal(newQrCheck.status, 200);
     assert.equal(newQrCheck.data.table.number, 8);
+  });
+
+  it('converts SQLite ? placeholders to Postgres $N outside string literals', () => {
+    const converted = toPostgresSql(
+      "SELECT * FROM menu_items WHERE name_en = ? AND description != 'What?' AND id = ?"
+    );
+    assert.equal(
+      converted,
+      "SELECT * FROM menu_items WHERE name_en = $1 AND description != 'What?' AND id = $2"
+    );
   });
 });

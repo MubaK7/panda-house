@@ -1,7 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { generateQrToken, hashPassword } from './auth.js';
+import { openDatabase } from './db-adapter.js';
 
 const DEFAULT_CATEGORIES = [
   { name_en: 'Burgers', name_am: 'በርገሮች', sort_order: 1 },
@@ -99,44 +97,42 @@ const DEFAULT_SETTINGS = {
 };
 
 /**
- * Initialize SQLite database schema and seed initial Panda House data if empty.
+ * Initialize SQLite or Postgres schema and seed initial Panda House data if empty.
  * @param {string} dbPath
- * @returns {DatabaseSync}
  */
-export function initDatabase(dbPath) {
-  const dir = path.dirname(dbPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
+export async function initDatabase(dbPath) {
+  const db = await openDatabase(dbPath);
+  const idType = db.isPostgres ? 'SERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+  const tsType = db.isPostgres
+    ? 'TIMESTAMPTZ NOT NULL DEFAULT NOW()'
+    : "TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))";
+  const nullableTsType = db.isPostgres ? 'TIMESTAMPTZ' : 'TEXT';
+  const realType = db.isPostgres ? 'DOUBLE PRECISION' : 'REAL';
 
-  const db = new DatabaseSync(dbPath);
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA foreign_keys = ON;');
-
-  db.exec(`
+  await db.exec(`
     CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       name TEXT NOT NULL,
       username TEXT NOT NULL UNIQUE,
       phone TEXT DEFAULT '',
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK(role IN ('manager', 'staff')),
       is_active INTEGER NOT NULL DEFAULT 1,
-      last_login_at TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      last_login_at ${nullableTsType},
+      created_at ${tsType}
     );
 
     CREATE TABLE IF NOT EXISTS dining_tables (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       number INTEGER NOT NULL UNIQUE,
       label TEXT NOT NULL,
       qr_token TEXT NOT NULL UNIQUE,
       is_active INTEGER NOT NULL DEFAULT 1,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at ${tsType}
     );
 
     CREATE TABLE IF NOT EXISTS categories (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       name_en TEXT NOT NULL UNIQUE,
       name_am TEXT NOT NULL DEFAULT '',
       sort_order INTEGER NOT NULL DEFAULT 0,
@@ -144,12 +140,12 @@ export function initDatabase(dbPath) {
     );
 
     CREATE TABLE IF NOT EXISTS menu_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
       name_en TEXT NOT NULL,
       name_am TEXT NOT NULL DEFAULT '',
       description TEXT NOT NULL DEFAULT '',
-      price REAL NOT NULL CHECK(price >= 0),
+      price ${realType} NOT NULL CHECK(price >= 0),
       image_url TEXT NOT NULL DEFAULT '',
       is_available INTEGER NOT NULL DEFAULT 1,
       is_active INTEGER NOT NULL DEFAULT 1,
@@ -157,60 +153,60 @@ export function initDatabase(dbPath) {
       needs_price_confirm INTEGER NOT NULL DEFAULT 0,
       options_json TEXT NOT NULL DEFAULT '[]',
       sort_order INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at ${tsType}
     );
 
     CREATE TABLE IF NOT EXISTS orders (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       order_no TEXT NOT NULL UNIQUE,
       table_id INTEGER NOT NULL REFERENCES dining_tables(id),
       status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new', 'accepted', 'preparing', 'ready', 'served', 'cancelled')),
       customer_note TEXT NOT NULL DEFAULT '',
-      subtotal REAL NOT NULL DEFAULT 0,
-      total REAL NOT NULL DEFAULT 0,
+      subtotal ${realType} NOT NULL DEFAULT 0,
+      total ${realType} NOT NULL DEFAULT 0,
       is_takeaway INTEGER NOT NULL DEFAULT 0,
-      placed_at TEXT NOT NULL DEFAULT (datetime('now')),
+      placed_at ${tsType},
       accepted_by INTEGER REFERENCES users(id),
-      served_at TEXT,
+      served_at ${nullableTsType},
       cancelled_reason TEXT NOT NULL DEFAULT '',
       created_by_user_id INTEGER REFERENCES users(id)
     );
 
     CREATE TABLE IF NOT EXISTS order_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
       menu_item_id INTEGER REFERENCES menu_items(id) ON DELETE SET NULL,
       name_snapshot TEXT NOT NULL,
-      price_snapshot REAL NOT NULL,
+      price_snapshot ${realType} NOT NULL,
       quantity INTEGER NOT NULL CHECK(quantity > 0),
       note TEXT NOT NULL DEFAULT '',
       addons_json TEXT NOT NULL DEFAULT '[]',
-      line_total REAL NOT NULL
+      line_total ${realType} NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS order_status_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
       from_status TEXT,
       to_status TEXT NOT NULL,
       user_id INTEGER REFERENCES users(id),
       note TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at ${tsType}
     );
 
     CREATE TABLE IF NOT EXISTS waiter_calls (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       table_id INTEGER NOT NULL REFERENCES dining_tables(id),
       reason TEXT NOT NULL,
       note TEXT NOT NULL DEFAULT '',
       status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending', 'answered')),
       answered_by INTEGER REFERENCES users(id),
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      answered_at TEXT
+      created_at ${tsType},
+      answered_at ${nullableTsType}
     );
 
     CREATE TABLE IF NOT EXISTS activity_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id ${idType},
       user_id INTEGER REFERENCES users(id),
       actor_name TEXT NOT NULL DEFAULT 'System',
       action TEXT NOT NULL,
@@ -218,7 +214,7 @@ export function initDatabase(dbPath) {
       entity_id TEXT NOT NULL DEFAULT '',
       old_value TEXT NOT NULL DEFAULT '',
       new_value TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at ${tsType}
     );
 
     CREATE TABLE IF NOT EXISTS settings (
@@ -232,88 +228,97 @@ export function initDatabase(dbPath) {
     CREATE INDEX IF NOT EXISTS idx_menu_items_category ON menu_items(category_id, sort_order);
   `);
 
-  seedInitialData(db);
+  await seedInitialData(db);
   return db;
 }
 
-function seedInitialData(db) {
-  const userCount = db.prepare('SELECT COUNT(*) AS cnt FROM users').get().cnt;
-  if (userCount === 0) {
-    const insertUser = db.prepare(
-      'INSERT INTO users (name, username, phone, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, 1)'
-    );
-    insertUser.run('Panda Manager', 'manager', '+251 910 111 159', hashPassword('panda-manager'), 'manager');
-    insertUser.run('Kitchen & Counter Staff', 'staff1', '+251 911 000 101', hashPassword('panda-staff'), 'staff');
-    insertUser.run('Floor Waiter 1', 'waiter1', '+251 911 000 102', hashPassword('panda-staff'), 'staff');
-  }
-
-  const tableCount = db.prepare('SELECT COUNT(*) AS cnt FROM dining_tables').get().cnt;
-  if (tableCount === 0) {
-    const insertTable = db.prepare(
-      'INSERT INTO dining_tables (number, label, qr_token, is_active) VALUES (?, ?, ?, 1)'
-    );
-    for (let i = 1; i <= 20; i += 1) {
-      const padded = String(i).padStart(2, '0');
-      insertTable.run(i, `Table ${padded}`, generateQrToken());
-    }
-  }
-
-  const catCount = db.prepare('SELECT COUNT(*) AS cnt FROM categories').get().cnt;
-  if (catCount === 0) {
-    const insertCat = db.prepare(
-      'INSERT INTO categories (name_en, name_am, sort_order, is_active) VALUES (?, ?, ?, 1)'
-    );
-    const catIds = new Map();
-    for (const cat of DEFAULT_CATEGORIES) {
-      const info = insertCat.run(cat.name_en, cat.name_am, cat.sort_order);
-      catIds.set(cat.name_en, Number(info.lastInsertRowid));
-    }
-
-    const insertItem = db.prepare(`
-      INSERT INTO menu_items (
-        category_id, name_en, name_am, description, price, image_url,
-        is_available, is_active, is_addon, needs_price_confirm, options_json, sort_order
-      ) VALUES (?, ?, ?, ?, ?, '', 1, 1, ?, ?, ?, ?)
-    `);
-
-    for (const item of DEFAULT_ITEMS) {
-      const catId = catIds.get(item.category);
-      const defaultOptions =
-        item.category === 'Burgers'
-          ? JSON.stringify([
-              { id: 'size-regular', label: 'Regular', priceDelta: 0, group: 'Serving' },
-              { id: 'spicy', label: 'Extra Spicy', priceDelta: 0, group: 'Preference' },
-              { id: 'no-onion', label: 'No Onions', priceDelta: 0, group: 'Preference' },
-            ])
-          : item.category === 'Juices' || item.category === 'Shakes'
-            ? JSON.stringify([
-                { id: 'no-sugar', label: 'No Added Sugar', priceDelta: 0, group: 'Preference' },
-                { id: 'extra-chilled', label: 'Extra Chilled', priceDelta: 0, group: 'Preference' },
-              ])
-            : '[]';
-
-      insertItem.run(
-        catId,
-        item.name_en,
-        item.name_am,
-        item.description,
-        item.price,
-        item.is_addon ? 1 : 0,
-        item.needs_price_confirm ? 1 : 0,
-        defaultOptions,
-        item.sort_order
+async function seedInitialData(db) {
+  await db.transaction(async (tx) => {
+    const userCount = Number((await tx.get('SELECT COUNT(*) AS cnt FROM users')).cnt);
+    if (userCount === 0) {
+      await tx.run(
+        'INSERT INTO users (name, username, phone, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT (username) DO NOTHING',
+        ['Panda Manager', 'manager', '+251 910 111 159', hashPassword('panda-manager'), 'manager']
+      );
+      await tx.run(
+        'INSERT INTO users (name, username, phone, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT (username) DO NOTHING',
+        ['Kitchen & Counter Staff', 'staff1', '+251 911 000 101', hashPassword('panda-staff'), 'staff']
+      );
+      await tx.run(
+        'INSERT INTO users (name, username, phone, password_hash, role, is_active) VALUES (?, ?, ?, ?, ?, 1) ON CONFLICT (username) DO NOTHING',
+        ['Floor Waiter 1', 'waiter1', '+251 911 000 102', hashPassword('panda-staff'), 'staff']
       );
     }
-  }
 
-  const upsertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
-  for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
-    upsertSetting.run(k, v);
-  }
+    const tableCount = Number((await tx.get('SELECT COUNT(*) AS cnt FROM dining_tables')).cnt);
+    if (tableCount === 0) {
+      for (let i = 1; i <= 20; i += 1) {
+        const padded = String(i).padStart(2, '0');
+        await tx.run(
+          'INSERT INTO dining_tables (number, label, qr_token, is_active) VALUES (?, ?, ?, 1) ON CONFLICT (number) DO NOTHING',
+          [i, `Table ${padded}`, generateQrToken()]
+        );
+      }
+    }
+
+    const catCount = Number((await tx.get('SELECT COUNT(*) AS cnt FROM categories')).cnt);
+    if (catCount === 0) {
+      const catIds = new Map();
+      for (const cat of DEFAULT_CATEGORIES) {
+        const info = await tx.run(
+          'INSERT INTO categories (name_en, name_am, sort_order, is_active) VALUES (?, ?, ?, 1) RETURNING id',
+          [cat.name_en, cat.name_am, cat.sort_order]
+        );
+        catIds.set(cat.name_en, Number(info.lastInsertRowid));
+      }
+
+      for (const item of DEFAULT_ITEMS) {
+        const catId = catIds.get(item.category);
+        const defaultOptions =
+          item.category === 'Burgers'
+            ? JSON.stringify([
+                { id: 'size-regular', label: 'Regular', priceDelta: 0, group: 'Serving' },
+                { id: 'spicy', label: 'Extra Spicy', priceDelta: 0, group: 'Preference' },
+                { id: 'no-onion', label: 'No Onions', priceDelta: 0, group: 'Preference' },
+              ])
+            : item.category === 'Juices' || item.category === 'Shakes'
+              ? JSON.stringify([
+                  { id: 'no-sugar', label: 'No Added Sugar', priceDelta: 0, group: 'Preference' },
+                  { id: 'extra-chilled', label: 'Extra Chilled', priceDelta: 0, group: 'Preference' },
+                ])
+              : '[]';
+
+        await tx.run(
+          `INSERT INTO menu_items (
+            category_id, name_en, name_am, description, price, image_url,
+            is_available, is_active, is_addon, needs_price_confirm, options_json, sort_order
+          ) VALUES (?, ?, ?, ?, ?, '', 1, 1, ?, ?, ?, ?)`,
+          [
+            catId,
+            item.name_en,
+            item.name_am,
+            item.description,
+            item.price,
+            item.is_addon ? 1 : 0,
+            item.needs_price_confirm ? 1 : 0,
+            defaultOptions,
+            item.sort_order,
+          ]
+        );
+      }
+    }
+
+    for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
+      await tx.run(
+        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO NOTHING',
+        [k, v]
+      );
+    }
+  });
 }
 
-export function getSettingsMap(db) {
-  const rows = db.prepare('SELECT key, value FROM settings').all();
+export async function getSettingsMap(db) {
+  const rows = await db.all('SELECT key, value FROM settings');
   const map = {};
   for (const row of rows) {
     map[row.key] = row.value;
@@ -321,8 +326,12 @@ export function getSettingsMap(db) {
   return map;
 }
 
-export function logActivity(db, { userId = null, actorName = 'System', action, entity, entityId = '', oldValue = '', newValue = '' }) {
-  db.prepare(
-    'INSERT INTO activity_logs (user_id, actor_name, action, entity, entity_id, old_value, new_value) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).run(userId, actorName, action, entity, String(entityId), String(oldValue), String(newValue));
+export async function logActivity(
+  db,
+  { userId = null, actorName = 'System', action, entity, entityId = '', oldValue = '', newValue = '' }
+) {
+  await db.run(
+    'INSERT INTO activity_logs (user_id, actor_name, action, entity, entity_id, old_value, new_value) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [userId, actorName, action, entity, String(entityId), String(oldValue), String(newValue)]
+  );
 }

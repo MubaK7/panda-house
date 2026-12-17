@@ -14,16 +14,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
 
 /**
- * Create a configured Express application with SQLite DB and SSE hub.
- * @param {{ dbPath?: string, rateLimits?: { orderMaxRequests?: number, waiterCallMaxRequests?: number, loginMaxRequests?: number } }} [options]
+ * Create a configured Express application with SQLite or Postgres DB and SSE hub.
+ * @param {{ dbPath?: string, serveStatic?: boolean, rateLimits?: { orderMaxRequests?: number, waiterCallMaxRequests?: number, loginMaxRequests?: number } }} [options]
  */
-export function createApp(options = {}) {
+export async function createApp(options = {}) {
   const dbPath =
     options.dbPath ||
     process.env.DB_PATH ||
     path.join(projectRoot, 'data', 'panda-house.db');
 
-  const db = initDatabase(dbPath);
+  const db = await initDatabase(dbPath);
   const hub = new EventHub();
 
   const app = express();
@@ -31,7 +31,7 @@ export function createApp(options = {}) {
   app.use(express.json({ limit: '2mb' }));
 
   app.get('/api/health', (req, res) => {
-    res.json({ ok: true, service: 'panda-house' });
+    res.json({ ok: true, service: 'panda-house', db: db.isPostgres ? 'postgres' : 'sqlite' });
   });
 
   app.use('/api/auth', createAuthRouter(db, options.rateLimits));
@@ -39,9 +39,10 @@ export function createApp(options = {}) {
   app.use('/api/staff', createStaffRouter(db, hub));
   app.use('/api/admin', createAdminRouter(db, hub));
 
-  // Serve built Vite client in production
+  // Serve built Vite client when running as a standalone Node server (skip on Vercel CDN)
+  const shouldServeStatic = options.serveStatic !== false && process.env.VERCEL !== '1';
   const distDir = path.join(projectRoot, 'dist');
-  if (fs.existsSync(distDir)) {
+  if (shouldServeStatic && fs.existsSync(distDir)) {
     app.use(express.static(distDir));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) return next();

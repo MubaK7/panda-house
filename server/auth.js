@@ -2,10 +2,20 @@ import crypto from 'node:crypto';
 
 const SESSION_COOKIE_NAME = 'ph_session';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
-// Store fixed secret for the process lifetime when env var is omitted.
-const runtimeSecret = process.env.SESSION_SECRET || SESSION_SECRET;
+// Derive a stable fallback secret when SESSION_SECRET isn't set so serverless functions verify cookies consistently.
+const runtimeSecret =
+  process.env.SESSION_SECRET ||
+  (process.env.DATABASE_URL || process.env.POSTGRES_URL
+    ? crypto
+        .createHash('sha256')
+        .update(`panda-house:${process.env.DATABASE_URL || process.env.POSTGRES_URL}`)
+        .digest('hex')
+    : crypto.randomBytes(32).toString('hex'));
+
+export function asyncHandler(fn) {
+  return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+}
 
 /**
  * Hash a plaintext password using scrypt and a per-password 16-byte salt.

@@ -1,5 +1,6 @@
 import express from 'express';
 import {
+  asyncHandler,
   clearSessionCookie,
   createRateLimiter,
   createSessionToken,
@@ -21,7 +22,7 @@ export function createAuthRouter(db, options = {}) {
   router.post(
     '/login',
     loginLimiter((req) => `login:${req.ip || 'local'}`),
-    (req, res) => {
+    asyncHandler(async (req, res) => {
       const username = String(req.body?.username || '').trim();
       const password = String(req.body?.password || '');
 
@@ -29,9 +30,10 @@ export function createAuthRouter(db, options = {}) {
         return res.status(400).json({ error: 'Username/phone and password are required.' });
       }
 
-      const user = db
-        .prepare('SELECT * FROM users WHERE lower(username) = lower(?) OR phone = ? LIMIT 1')
-        .get(username, username);
+      const user = await db.get(
+        'SELECT * FROM users WHERE lower(username) = lower(?) OR phone = ? LIMIT 1',
+        [username, username]
+      );
 
       if (!user || !verifyPassword(password, user.password_hash)) {
         return res.status(401).json({ error: 'Invalid username or password.' });
@@ -43,8 +45,8 @@ export function createAuthRouter(db, options = {}) {
         });
       }
 
-      db.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?").run(user.id);
-      logActivity(db, {
+      await db.run('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?', [user.id]);
+      await logActivity(db, {
         userId: user.id,
         actorName: user.name,
         action: 'login',
@@ -65,7 +67,7 @@ export function createAuthRouter(db, options = {}) {
           role: user.role,
         },
       });
-    }
+    })
   );
 
   router.post('/logout', (req, res) => {
@@ -73,41 +75,46 @@ export function createAuthRouter(db, options = {}) {
     return res.json({ ok: true });
   });
 
-  router.get('/me', (req, res) => {
-    const session = getSessionFromRequest(req);
-    if (!session) {
-      return res.status(401).json({ error: 'Not authenticated.' });
-    }
-    const user = db
-      .prepare('SELECT id, name, username, phone, role, is_active FROM users WHERE id = ?')
-      .get(session.uid);
-    if (!user || !user.is_active) {
-      clearSessionCookie(res);
-      return res.status(401).json({ error: 'Session expired or account disabled.' });
-    }
-    return res.json({
-      user: {
-        id: user.id,
-        name: user.name,
-        username: user.username,
-        phone: user.phone,
-        role: user.role,
-      },
-    });
-  });
+  router.get(
+    '/me',
+    asyncHandler(async (req, res) => {
+      const session = getSessionFromRequest(req);
+      if (!session) {
+        return res.status(401).json({ error: 'Not authenticated.' });
+      }
+      const user = await db.get(
+        'SELECT id, name, username, phone, role, is_active FROM users WHERE id = ?',
+        [session.uid]
+      );
+      if (!user || !user.is_active) {
+        clearSessionCookie(res);
+        return res.status(401).json({ error: 'Session expired or account disabled.' });
+      }
+      return res.json({
+        user: {
+          id: user.id,
+          name: user.name,
+          username: user.username,
+          phone: user.phone,
+          role: user.role,
+        },
+      });
+    })
+  );
 
   return router;
 }
 
 export function requireRole(db, allowedRoles) {
-  return (req, res, next) => {
+  return asyncHandler(async (req, res, next) => {
     const session = getSessionFromRequest(req);
     if (!session) {
       return res.status(401).json({ error: 'Authentication required.' });
     }
-    const user = db
-      .prepare('SELECT id, name, username, phone, role, is_active FROM users WHERE id = ?')
-      .get(session.uid);
+    const user = await db.get(
+      'SELECT id, name, username, phone, role, is_active FROM users WHERE id = ?',
+      [session.uid]
+    );
     if (!user || !user.is_active) {
       clearSessionCookie(res);
       return res.status(401).json({ error: 'Account is disabled or unavailable.' });
@@ -117,5 +124,5 @@ export function requireRole(db, allowedRoles) {
     }
     req.user = user;
     return next();
-  };
+  });
 }

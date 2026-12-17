@@ -103,6 +103,10 @@
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   body {
     background: #ffffff !important;
   }
@@ -111,16 +115,14 @@
   }
   .qr-sheet-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, 8cm) !important;
-    gap: 0.8cm !important;
+    grid-template-columns: repeat(2, 8.4cm) !important;
+    gap: 0.7cm !important;
     justify-content: center !important;
   }
   .qr-card {
-    width: 8cm !important;
-    height: 8cm !important;
+    width: 8.4cm !important;
     break-inside: avoid;
     page-break-inside: avoid;
-    border: 1.5px solid #171717 !important;
     box-shadow: none !important;
   }
 }

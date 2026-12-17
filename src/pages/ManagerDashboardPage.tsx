@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import QRCode from 'qrcode';
 import {
   Activity,
   BarChart3,
@@ -27,6 +26,7 @@ import {
 import { Modal } from '../components/Modal';
 import { PandaLogo } from '../components/PandaLogo';
 import { apiRequest, formatMoney, formatTimeAgo } from '../lib/api';
+import { generateBrandedQrCardPng } from '../lib/qr-card';
 import type {
   ActivityLog,
   AuthUser,
@@ -322,10 +322,11 @@ export const ManagerDashboardPage: React.FC = () => {
 
   const openQrModal = async (tbl: DiningTable) => {
     const url = `${window.location.origin}/t/${tbl.qr_token}`;
-    const dataUrl = await QRCode.toDataURL(url, {
-      width: 400,
-      margin: 2,
-      color: { dark: '#171717', light: '#FFFFFF' },
+    const dataUrl = await generateBrandedQrCardPng({
+      url,
+      tableLabel: tbl.label,
+      restaurantName: settings.restaurant_name || 'Panda House',
+      subtitle: `ፓንዳ ሃውስ • ${settings.tagline || 'Home of Juicy Burgers'}`,
     });
     setQrPreview({ table: tbl, dataUrl, url });
   };
@@ -1333,35 +1334,21 @@ export const ManagerDashboardPage: React.FC = () => {
       >
         {qrPreview && (
           <div className="space-y-4 text-center">
-            <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#171717] bg-white p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <PandaLogo size={26} />
-                <span className="font-display text-sm font-bold text-[#171717]">
-                  {settings.restaurant_name || 'Panda House'}
-                </span>
-              </div>
-              <img
-                src={qrPreview.dataUrl}
-                alt={`QR code for ${qrPreview.table.label}`}
-                className="h-56 w-56 object-contain"
-              />
-              <p className="font-display mt-2 text-xs font-extrabold tracking-widest text-[#C83E1B] uppercase">
-                SCAN ME TO ORDER
-              </p>
-              <p className="font-display text-xl font-extrabold text-[#171717]">
-                {qrPreview.table.label}
-              </p>
-            </div>
+            <img
+              src={qrPreview.dataUrl}
+              alt={`Panda House branded QR card for ${qrPreview.table.label}`}
+              className="mx-auto max-h-[440px] w-auto rounded-3xl shadow-lg"
+            />
             <p className="break-all rounded-xl bg-white p-2.5 font-mono text-xs text-stone-600">
               {qrPreview.url}
             </p>
             <a
               href={qrPreview.dataUrl}
-              download={`panda-house-${qrPreview.table.label.toLowerCase().replace(/\s+/g, '-')}.png`}
+              download={`panda-house-${qrPreview.table.label.toLowerCase().replace(/\s+/g, '-')}-card.png`}
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C83E1B] font-bold text-white hover:bg-[#A53013]"
             >
               <Download className="h-4 w-4" />
-              <span>Download QR PNG</span>
+              <span>Download QR Card PNG</span>
             </a>
           </div>
         )}

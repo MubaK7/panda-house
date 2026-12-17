@@ -1,21 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import QRCode from 'qrcode';
-import { ArrowLeft, Printer } from 'lucide-react';
-import { PandaLogo } from '../components/PandaLogo';
+import { ArrowLeft, Download, Printer } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { generateBrandedQrCardPng } from '../lib/qr-card';
 import type { AuthUser, DiningTable, SettingsMap } from '../types';
 
 interface TableQrCard {
   table: DiningTable;
-  qrDataUrl: string;
+  cardPngUrl: string;
   url: string;
 }
 
 export const PrintableQrSheetPage: React.FC = () => {
   const navigate = useNavigate();
   const [cards, setCards] = useState<TableQrCard[]>([]);
-  const [settings, setSettings] = useState<SettingsMap>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -32,19 +30,22 @@ export const PrintableQrSheetPage: React.FC = () => {
           apiRequest<{ settings: SettingsMap }>('/api/admin/settings'),
         ]);
         if (!active) return;
-        setSettings(setRes.settings);
 
         const origin = window.location.origin;
         const activeTables = tblRes.tables.filter((t) => t.is_active);
+        const restaurantName = setRes.settings.restaurant_name || 'Panda House';
+        const subtitle = `ፓንዳ ሃውስ • ${setRes.settings.tagline || 'Home of Juicy Burgers'}`;
+
         const generated = await Promise.all(
           activeTables.map(async (table) => {
             const url = `${origin}/t/${table.qr_token}`;
-            const qrDataUrl = await QRCode.toDataURL(url, {
-              width: 320,
-              margin: 1,
-              color: { dark: '#171717', light: '#FFFFFF' },
+            const cardPngUrl = await generateBrandedQrCardPng({
+              url,
+              tableLabel: table.label,
+              restaurantName,
+              subtitle,
             });
-            return { table, qrDataUrl, url };
+            return { table, cardPngUrl, url };
           })
         );
         if (active) setCards(generated);
@@ -63,7 +64,7 @@ export const PrintableQrSheetPage: React.FC = () => {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl p-8 text-center text-stone-600">
-        Generating printable QR cards...
+        Generating branded Panda House QR cards...
       </div>
     );
   }
@@ -80,9 +81,9 @@ export const PrintableQrSheetPage: React.FC = () => {
             <span>Back to Manager</span>
           </Link>
           <div>
-            <h1 className="font-display text-lg font-bold">Printable Table QR Sheet</h1>
+            <h1 className="font-display text-lg font-bold">Printable Branded QR Cards</h1>
             <p className="text-xs text-stone-500">
-              Formatted at 8×8 cm per card for printing &amp; laminating ({cards.length} active tables).
+              High-resolution Panda House tabletop cards ready to print, laminate, or download individually ({cards.length} active tables).
             </p>
           </div>
         </div>
@@ -97,33 +98,22 @@ export const PrintableQrSheetPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="qr-sheet-grid mx-auto grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map(({ table, qrDataUrl }) => (
-          <div
-            key={table.id}
-            className="qr-card mx-auto flex h-[8cm] w-[8cm] flex-col items-center justify-between rounded-2xl border-2 border-[#171717] bg-white p-3.5 text-center shadow-xs"
-          >
-            <div className="flex items-center gap-2">
-              <PandaLogo size={26} />
-              <span className="font-display text-sm font-bold tracking-tight text-[#171717]">
-                {settings.restaurant_name || 'Panda House'}
-              </span>
-            </div>
-
+      <div className="qr-sheet-grid mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map(({ table, cardPngUrl }) => (
+          <div key={table.id} className="qr-card mx-auto flex flex-col items-center gap-2.5">
             <img
-              src={qrDataUrl}
-              alt={`QR code for ${table.label}`}
-              className="h-40 w-40 object-contain"
+              src={cardPngUrl}
+              alt={`Panda House QR card for ${table.label}`}
+              className="w-full max-w-[290px] rounded-3xl shadow-md print:max-w-none print:rounded-2xl print:shadow-none"
             />
-
-            <div>
-              <p className="font-display text-xs font-extrabold tracking-widest text-[#C83E1B] uppercase">
-                SCAN ME TO ORDER
-              </p>
-              <p className="font-display mt-0.5 text-2xl font-extrabold text-[#171717]">
-                {table.label}
-              </p>
-            </div>
+            <a
+              href={cardPngUrl}
+              download={`panda-house-${table.label.toLowerCase().replace(/\s+/g, '-')}-card.png`}
+              className="no-print inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E7E0D5] bg-white px-4 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
+            >
+              <Download className="h-3.5 w-3.5 text-[#C83E1B]" />
+              <span>Download {table.label} PNG</span>
+            </a>
           </div>
         ))}
       </div>

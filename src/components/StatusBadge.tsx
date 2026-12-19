@@ -4,27 +4,27 @@ import type { OrderStatus } from '../types';
 const STATUS_STYLES: Record<OrderStatus, { label: string; classes: string }> = {
   new: {
     label: 'New',
-    classes: 'bg-amber-100 text-amber-900 border-amber-300',
+    classes: 'bg-[#E5A024]/15 text-[#F5C55B] border-[#E5A024]/45',
   },
   accepted: {
     label: 'Accepted',
-    classes: 'bg-sky-100 text-sky-900 border-sky-300',
+    classes: 'bg-sky-500/15 text-sky-300 border-sky-400/40',
   },
   preparing: {
     label: 'Preparing',
-    classes: 'bg-orange-100 text-orange-900 border-orange-300',
+    classes: 'bg-orange-500/15 text-orange-300 border-orange-400/40',
   },
   ready: {
     label: 'Ready',
-    classes: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+    classes: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40',
   },
   served: {
     label: 'Served',
-    classes: 'bg-stone-200 text-stone-800 border-stone-300',
+    classes: 'bg-white/10 text-zinc-300 border-white/15',
   },
   cancelled: {
     label: 'Cancelled',
-    classes: 'bg-rose-100 text-rose-900 border-rose-300',
+    classes: 'bg-rose-500/15 text-rose-300 border-rose-400/40',
   },
 };
 

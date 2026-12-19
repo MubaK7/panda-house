@@ -98,19 +98,19 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
     <Modal open={open} onClose={handleClose} title={modalTitle}>
       {sent ? (
         <div className="space-y-4 py-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
             <CheckCircle2 className="h-8 w-8" />
           </div>
-          <p className="font-display text-xl font-bold text-[#171717]">
+          <p className="font-display text-xl font-bold text-[#f5f5f7]">
             {isBillMode ? t(lang, 'billSentTitle') : t(lang, 'waiterOnWay')}
           </p>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-zinc-400">
             {tableLabel} · {isBillMode ? `${t(lang, 'requestBill')} (${paymentMethod})` : reason}
           </p>
           <button
             type="button"
             onClick={handleClose}
-            className="mt-2 min-h-[48px] w-full rounded-2xl bg-[#171717] px-6 py-3 font-semibold text-white transition hover:bg-stone-800"
+            className="mt-2 min-h-[48px] w-full rounded-2xl bg-[#E5A024] px-6 py-3 font-bold text-[#0f0f12] transition hover:bg-[#F2B43B]"
           >
             {t(lang, 'backToMenu')}
           </button>
@@ -128,14 +128,14 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
                     onClick={() => setReason(r.id)}
                     className={`flex min-h-[48px] items-center gap-2 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition ${
                       active
-                        ? 'border-[#C83E1B] bg-[#C83E1B]/10 text-[#8E240B]'
-                        : 'border-[#E7E0D5] bg-white text-[#171717] hover:border-stone-400'
+                        ? 'border-[#E5A024] bg-[#E5A024]/15 text-[#F5C55B]'
+                        : 'border-white/10 bg-[#1c1c23] text-[#f5f5f7] hover:border-white/25'
                     }`}
                   >
                     {r.id === 'Ready for the bill' ? (
-                      <Receipt className={`h-4 w-4 shrink-0 ${active ? 'text-[#C83E1B]' : 'text-stone-400'}`} />
+                      <Receipt className={`h-4 w-4 shrink-0 ${active ? 'text-[#E5A024]' : 'text-zinc-400'}`} />
                     ) : (
-                      <BellRing className={`h-4 w-4 shrink-0 ${active ? 'text-[#C83E1B]' : 'text-stone-400'}`} />
+                      <BellRing className={`h-4 w-4 shrink-0 ${active ? 'text-[#E5A024]' : 'text-zinc-400'}`} />
                     )}
                     <span>{t(lang, r.key)}</span>
                   </button>
@@ -146,7 +146,7 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
 
           {isBillMode && (
             <div className="space-y-2.5">
-              <p className="text-sm font-semibold text-[#171717]">
+              <p className="text-sm font-semibold text-[#f5f5f7]">
                 {t(lang, 'paymentMethodLabel')}
               </p>
               <div className="grid grid-cols-3 gap-2">
@@ -159,8 +159,8 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
                       onClick={() => setPaymentMethod(m.id)}
                       className={`min-h-[46px] rounded-2xl border px-3 py-2 text-center text-sm font-bold transition ${
                         active
-                          ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
-                          : 'border-[#E7E0D5] bg-white text-[#171717] hover:border-stone-400'
+                          ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
+                          : 'border-white/10 bg-[#1c1c23] text-[#f5f5f7] hover:border-white/25'
                       }`}
                     >
                       {m.label}
@@ -169,20 +169,20 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
                 })}
               </div>
               {paymentMethod === 'Telebirr' && settings?.telebirr_account && (
-                <p className="rounded-xl bg-white px-3.5 py-2 text-xs text-stone-600 border border-[#E7E0D5]">
-                  Telebirr: <strong className="text-[#171717]">{settings.telebirr_account}</strong>
+                <p className="rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 py-2 text-xs text-zinc-300">
+                  Telebirr: <strong className="text-[#E5A024]">{settings.telebirr_account}</strong>
                 </p>
               )}
               {paymentMethod === 'CBE' && settings?.cbe_account && (
-                <p className="rounded-xl bg-white px-3.5 py-2 text-xs text-stone-600 border border-[#E7E0D5]">
-                  CBE: <strong className="text-[#171717]">{settings.cbe_account}</strong>
+                <p className="rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 py-2 text-xs text-zinc-300">
+                  CBE: <strong className="text-[#E5A024]">{settings.cbe_account}</strong>
                 </p>
               )}
             </div>
           )}
 
           <div>
-            <label htmlFor="waiter-note" className="mb-1.5 block text-sm font-semibold text-[#171717]">
+            <label htmlFor="waiter-note" className="mb-1.5 block text-sm font-semibold text-[#f5f5f7]">
               {t(lang, 'waiterNoteLabel')}
             </label>
             <textarea
@@ -192,12 +192,12 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={isBillMode ? t(lang, 'billNotePlaceholder') : t(lang, 'waiterNotePlaceholder')}
-              className="w-full rounded-2xl border border-[#E7E0D5] bg-white px-4 py-3 text-base text-[#171717] placeholder:text-stone-400 focus:border-[#C83E1B] focus:outline-none"
+              className="w-full rounded-2xl border border-white/10 bg-[#1c1c23] px-4 py-3 text-base text-[#f5f5f7] placeholder:text-zinc-500 focus:border-[#E5A024] focus:outline-none"
             />
           </div>
 
           {error && (
-            <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
               {error}
             </div>
           )}
@@ -205,8 +205,10 @@ export const CallWaiterModal: React.FC<CallWaiterModalProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className={`flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl px-6 py-3 text-base font-bold text-white shadow-sm transition disabled:opacity-60 ${
-              isBillMode ? 'bg-emerald-700 hover:bg-emerald-800' : 'bg-[#C83E1B] hover:bg-[#A53013]'
+            className={`flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl px-6 py-3 text-base font-bold shadow-lg transition disabled:opacity-60 ${
+              isBillMode
+                ? 'bg-emerald-500 text-[#0f0f12] hover:bg-emerald-400'
+                : 'bg-[#E5A024] text-[#0f0f12] hover:bg-[#F2B43B]'
             }`}
           >
             {submitting ? (

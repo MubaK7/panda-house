@@ -63,26 +63,26 @@ export const PrintableQrSheetPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl p-8 text-center text-stone-600">
+      <div className="min-h-dvh bg-[#0f0f12] p-10 text-center text-zinc-400">
         Generating branded Panda House QR cards...
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] px-4 py-8">
-      <div className="no-print mx-auto mb-6 flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E0D5] bg-white p-4">
+    <div className="dark-grid-bg min-h-dvh bg-[#0f0f12] px-4 py-8 text-[#f5f5f7]">
+      <div className="no-print luxury-card mx-auto mb-8 flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-[20px] p-4">
         <div className="flex items-center gap-3">
           <Link
             to="/admin"
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#E7E0D5] px-3.5 py-2 text-sm font-bold text-[#171717] hover:bg-stone-100"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-white/12 bg-[#1c1c23] px-3.5 py-2 text-sm font-bold text-white hover:border-[#E5A024]/60"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Manager</span>
           </Link>
           <div>
-            <h1 className="font-display text-lg font-bold">Printable Branded QR Cards</h1>
-            <p className="text-xs text-stone-500">
+            <h1 className="font-display text-lg font-bold text-white">Printable Branded QR Cards</h1>
+            <p className="text-xs text-zinc-400">
               High-resolution Panda House tabletop cards ready to print, laminate, or download individually ({cards.length} active tables).
             </p>
           </div>
@@ -91,7 +91,7 @@ export const PrintableQrSheetPage: React.FC = () => {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#C83E1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#A53013]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#E5A024] px-5 py-2.5 text-sm font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
         >
           <Printer className="h-4 w-4" />
           <span>Print / Save as PDF</span>
@@ -100,18 +100,18 @@ export const PrintableQrSheetPage: React.FC = () => {
 
       <div className="qr-sheet-grid mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ table, cardPngUrl }) => (
-          <div key={table.id} className="qr-card mx-auto flex flex-col items-center gap-2.5">
+          <div key={table.id} className="qr-card mx-auto flex flex-col items-center gap-3">
             <img
               src={cardPngUrl}
               alt={`Panda House QR card for ${table.label}`}
-              className="w-full max-w-[290px] rounded-3xl shadow-md print:max-w-none print:rounded-2xl print:shadow-none"
+              className="w-full max-w-[290px] rounded-3xl border border-white/10 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] print:max-w-none print:rounded-2xl print:border-0 print:shadow-none"
             />
             <a
               href={cardPngUrl}
               download={`panda-house-${table.label.toLowerCase().replace(/\s+/g, '-')}-card.png`}
-              className="no-print inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E7E0D5] bg-white px-4 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
+              className="no-print inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-white/12 bg-[#17171c] px-4 py-1.5 text-xs font-bold text-white transition hover:border-[#E5A024]/60 hover:text-[#E5A024]"
             >
-              <Download className="h-3.5 w-3.5 text-[#C83E1B]" />
+              <Download className="h-3.5 w-3.5 text-[#E5A024]" />
               <span>Download {table.label} PNG</span>
             </a>
           </div>

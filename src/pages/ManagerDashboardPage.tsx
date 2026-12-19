@@ -403,22 +403,22 @@ export const ManagerDashboardPage: React.FC = () => {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl space-y-4 p-6">
-        <div className="h-16 animate-pulse rounded-2xl bg-stone-200" />
-        <div className="h-96 animate-pulse rounded-3xl bg-stone-200" />
+        <div className="h-16 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-96 animate-pulse rounded-3xl bg-white/5" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] pb-16">
-      <header className="sticky top-0 z-20 border-b border-[#E7E0D5] bg-white/95 backdrop-blur-sm">
+    <div className="dark-grid-bg min-h-dvh bg-[#0f0f12] pb-16 text-[#f5f5f7]">
+      <header className="sticky top-0 z-20 border-b border-white/8 bg-[#0f0f12]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <PandaLogo size={38} />
             <div>
-              <h1 className="font-display text-lg font-bold">Panda House Manager Console</h1>
-              <p className="text-xs text-stone-500">
-                Signed in as <strong>{user?.name}</strong>
+              <h1 className="font-display text-lg font-bold text-white">Panda House Manager Console</h1>
+              <p className="text-xs text-zinc-400">
+                Signed in as <strong className="text-zinc-200">{user?.name}</strong>
               </p>
             </div>
           </div>
@@ -426,15 +426,15 @@ export const ManagerDashboardPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to="/staff"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#E7E0D5] bg-white px-3.5 py-2 text-xs font-bold text-[#171717] hover:border-[#171717]"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-white/12 bg-[#17171c] px-3.5 py-2 text-xs font-bold text-white hover:border-[#E5A024]/50"
             >
-              <ChefHat className="h-4 w-4 text-[#C83E1B]" />
+              <ChefHat className="h-4 w-4 text-[#E5A024]" />
               <span>Staff Order Board</span>
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#E7E0D5] bg-white px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-stone-100"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-white/12 bg-[#17171c] px-3.5 py-2 text-xs font-bold text-zinc-300 hover:bg-white/10"
             >
               <LogOut className="h-4 w-4" />
               <span>Log out</span>
@@ -442,7 +442,7 @@ export const ManagerDashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 pb-3 sm:px-6">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 pb-3 sm:px-6">
           {[
             { key: 'menu', label: 'Menu & Categories', icon: UtensilsCrossed },
             { key: 'tables', label: 'Tables & QR Codes', icon: QrCode },
@@ -460,8 +460,8 @@ export const ManagerDashboardPage: React.FC = () => {
                 onClick={() => setTab(item.key as TabKey)}
                 className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
                   active
-                    ? 'bg-[#171717] text-white'
-                    : 'border border-[#E7E0D5] bg-white text-[#171717] hover:border-stone-400'
+                    ? 'bg-[#E5A024] text-[#0f0f12]'
+                    : 'border border-white/10 bg-[#17171c] text-zinc-200 hover:border-[#E5A024]/50'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -474,12 +474,12 @@ export const ManagerDashboardPage: React.FC = () => {
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6">
         {feedback && (
-          <div className="rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
+          <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-200">
             {feedback}
           </div>
         )}
         {error && (
-          <div role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-900">
+          <div role="alert" className="rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-sm font-semibold text-rose-200">
             {error}
           </div>
         )}
@@ -489,8 +489,8 @@ export const ManagerDashboardPage: React.FC = () => {
           <section className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold">Menu Items ({items.length})</h2>
-                <p className="text-sm text-stone-600">
+                <h2 className="font-display text-xl font-bold text-white">Menu Items ({items.length})</h2>
+                <p className="text-sm text-zinc-400">
                   Add, edit, hide, mark sold out, or remove items. Changes appear immediately on customer QR menus.
                 </p>
               </div>
@@ -498,15 +498,15 @@ export const ManagerDashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setCatModalOpen(true)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-[#E7E0D5] bg-white px-4 py-2 text-sm font-bold text-[#171717] hover:border-[#171717]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border border-white/12 bg-[#17171c] px-4 py-2 text-sm font-bold text-white hover:border-[#E5A024]/50"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4 text-[#E5A024]" />
                   <span>Add Category</span>
                 </button>
                 <button
                   type="button"
                   onClick={openAddItem}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-[#C83E1B] px-5 py-2 text-sm font-bold text-white hover:bg-[#A53013]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-[#E5A024] px-5 py-2 text-sm font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Add Item</span>
@@ -516,14 +516,14 @@ export const ManagerDashboardPage: React.FC = () => {
 
             <div className="flex flex-wrap gap-3">
               <div className="relative min-w-[220px] flex-1">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-stone-500" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="search"
                   value={menuSearch}
                   onChange={(e) => setMenuSearch(e.target.value)}
                   placeholder="Search menu items..."
                   aria-label="Search menu items"
-                  className="min-h-[44px] w-full rounded-2xl border border-[#E7E0D5] bg-white pr-4 pl-10 text-sm text-[#171717] focus:border-[#C83E1B] focus:outline-none focus:ring-2 focus:ring-[#C83E1B]/30"
+                  className="min-h-[44px] w-full rounded-2xl border border-white/10 bg-[#17171c] pr-4 pl-10 text-sm text-white placeholder:text-zinc-500 focus:border-[#E5A024] focus:outline-none focus:ring-2 focus:ring-[#E5A024]/25"
                 />
               </div>
               <select
@@ -532,7 +532,7 @@ export const ManagerDashboardPage: React.FC = () => {
                 onChange={(e) =>
                   setMenuCategoryFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
                 }
-                className="h-11 rounded-2xl border border-[#E7E0D5] bg-white px-4 py-2 text-sm font-semibold text-[#171717]"
+                className="h-11 rounded-2xl border border-white/10 bg-[#17171c] px-4 py-2 text-sm font-semibold text-white"
               >
                 <option value="all">All categories ({items.length})</option>
                 {categories.map((c) => (
@@ -543,9 +543,9 @@ export const ManagerDashboardPage: React.FC = () => {
               </select>
             </div>
 
-            <div className="overflow-x-auto rounded-3xl border border-[#E7E0D5] bg-white shadow-2xs">
+            <div className="luxury-card overflow-x-auto rounded-[22px]">
               <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-                <thead className="border-b border-[#E7E0D5] bg-[#FAF7F2] text-xs font-bold tracking-wider text-stone-600 uppercase">
+                <thead className="border-b border-white/10 bg-[#121216] text-xs font-bold tracking-wider text-zinc-400 uppercase">
                   <tr>
                     <th className="px-4 py-3">Item</th>
                     <th className="px-4 py-3">Category</th>
@@ -555,7 +555,7 @@ export const ManagerDashboardPage: React.FC = () => {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E7E0D5]">
+                <tbody className="divide-y divide-white/8">
                   {items
                     .filter((item) => {
                       if (menuCategoryFilter !== 'all' && item.category_id !== menuCategoryFilter) {
@@ -570,36 +570,36 @@ export const ManagerDashboardPage: React.FC = () => {
                       );
                     })
                     .map((item) => (
-                    <tr key={item.id} className={!item.is_active ? 'bg-stone-50 opacity-70' : ''}>
+                    <tr key={item.id} className={!item.is_active ? 'bg-white/[0.02] opacity-60' : 'hover:bg-white/[0.02]'}>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {item.image_url ? (
                             <img
                               src={item.image_url}
                               alt={item.name_en}
-                              className="h-11 w-11 shrink-0 rounded-xl border border-[#E7E0D5] object-cover"
+                              className="h-11 w-11 shrink-0 rounded-xl border border-white/10 object-cover"
                             />
                           ) : null}
                           <div>
-                            <p className="font-bold text-[#171717]">
+                            <p className="font-bold text-white">
                               {item.name_en}
                               {item.needs_price_confirm && (
-                                <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                                <span className="ml-1.5 rounded border border-[#E5A024]/40 bg-[#E5A024]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#F5C55B]">
                                   Confirm *
                                 </span>
                               )}
                               {item.is_addon && (
-                                <span className="ml-1.5 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-900">
+                                <span className="ml-1.5 rounded border border-sky-400/40 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">
                                   Add-on
                                 </span>
                               )}
                             </p>
-                            {item.name_am && <p className="text-xs text-stone-500">{item.name_am}</p>}
+                            {item.name_am && <p className="text-xs text-zinc-400">{item.name_am}</p>}
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-stone-700">{item.category_name}</td>
-                      <td className="font-display px-4 py-3 font-bold text-[#C83E1B]">
+                      <td className="px-4 py-3 text-zinc-300">{item.category_name}</td>
+                      <td className="font-display px-4 py-3 font-bold text-[#E5A024]">
                         {formatMoney(item.price, currency)}
                       </td>
                       <td className="px-4 py-3">
@@ -612,10 +612,10 @@ export const ManagerDashboardPage: React.FC = () => {
                               `${item.name_en} marked ${item.is_available ? 'Sold Out' : 'Available'}.`
                             )
                           }
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          className={`rounded-full border px-3 py-1 text-xs font-bold ${
                             item.is_available
-                              ? 'bg-emerald-100 text-emerald-900'
-                              : 'bg-rose-100 text-rose-900'
+                              ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                              : 'border-rose-400/40 bg-rose-500/15 text-rose-300'
                           }`}
                         >
                           {item.is_available ? 'Available' : 'Sold Out'}
@@ -631,16 +631,16 @@ export const ManagerDashboardPage: React.FC = () => {
                               `${item.name_en} ${item.is_active ? 'hidden' : 'shown'}.`
                             )
                           }
-                          className="inline-flex items-center gap-1 rounded-full border border-[#E7E0D5] px-2.5 py-1 text-xs font-semibold text-stone-700 hover:border-[#171717]"
+                          className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-[#1c1c23] px-2.5 py-1 text-xs font-semibold text-zinc-300 hover:border-[#E5A024]/50"
                         >
                           {item.is_active ? (
                             <>
-                              <Eye className="h-3.5 w-3.5 text-emerald-700" />
+                              <Eye className="h-3.5 w-3.5 text-emerald-400" />
                               <span>Visible</span>
                             </>
                           ) : (
                             <>
-                              <EyeOff className="h-3.5 w-3.5 text-stone-500" />
+                              <EyeOff className="h-3.5 w-3.5 text-zinc-500" />
                               <span>Hidden</span>
                             </>
                           )}
@@ -651,7 +651,7 @@ export const ManagerDashboardPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openEditItem(item)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E7E0D5] px-3.5 text-xs font-bold text-[#171717] hover:bg-stone-100"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/12 bg-[#1c1c23] px-3.5 text-xs font-bold text-white hover:border-[#E5A024]/50"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             <span>Edit</span>
@@ -660,7 +660,7 @@ export const ManagerDashboardPage: React.FC = () => {
                             type="button"
                             onClick={() => handleDeleteItem(item)}
                             aria-label={`Delete ${item.name_en}`}
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50"
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-rose-400/35 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -679,8 +679,8 @@ export const ManagerDashboardPage: React.FC = () => {
           <section className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold">Tables &amp; QR Codes ({tables.length})</h2>
-                <p className="text-sm text-stone-600">
+                <h2 className="font-display text-xl font-bold text-white">Tables &amp; QR Codes ({tables.length})</h2>
+                <p className="text-sm text-zinc-400">
                   Each table uses a random 24-character QR token. Regenerating a token immediately invalidates the old card.
                 </p>
               </div>
@@ -694,11 +694,11 @@ export const ManagerDashboardPage: React.FC = () => {
                     value={newTableNumber}
                     onChange={(e) => setNewTableNumber(e.target.value)}
                     placeholder="Table #"
-                    className="min-h-[44px] w-28 rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+                    className="min-h-[44px] w-28 rounded-xl border border-white/10 bg-[#17171c] px-3 text-sm text-white placeholder:text-zinc-500"
                   />
                   <button
                     type="submit"
-                    className="min-h-[44px] rounded-xl bg-[#171717] px-4 text-xs font-bold text-white hover:bg-[#C83E1B]"
+                    className="min-h-[44px] rounded-xl border border-white/15 bg-[#1c1c23] px-4 text-xs font-bold text-white hover:border-[#E5A024]/50"
                   >
                     + Add Table
                   </button>
@@ -706,7 +706,7 @@ export const ManagerDashboardPage: React.FC = () => {
 
                 <Link
                   to="/admin/qr-sheet"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#C83E1B] px-5 py-2 text-sm font-bold text-white hover:bg-[#A53013]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#E5A024] px-5 py-2 text-sm font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
                 >
                   <Printer className="h-4 w-4" />
                   <span>Printable QR Sheet (PDF)</span>
@@ -718,28 +718,30 @@ export const ManagerDashboardPage: React.FC = () => {
               {tables.map((tbl) => (
                 <div
                   key={tbl.id}
-                  className={`flex flex-col justify-between rounded-2xl border bg-white p-4 shadow-2xs ${
-                    tbl.is_active ? 'border-[#E7E0D5]' : 'border-stone-200 bg-stone-100 opacity-75'
+                  className={`flex flex-col justify-between rounded-[20px] border p-4 ${
+                    tbl.is_active
+                      ? 'luxury-card'
+                      : 'border-white/5 bg-[#131317] opacity-65'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-lg font-bold text-[#171717]">
+                      <span className="font-display text-lg font-bold text-white">
                         {tbl.label}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleToggleTable(tbl)}
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${
                           tbl.is_active
-                            ? 'bg-emerald-100 text-emerald-900'
-                            : 'bg-stone-300 text-stone-700'
+                            ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                            : 'border-white/10 bg-white/10 text-zinc-400'
                         }`}
                       >
                         {tbl.is_active ? 'Active' : 'Disabled'}
                       </button>
                     </div>
-                    <p className="mt-1 truncate font-mono text-xs text-stone-500">
+                    <p className="mt-1 truncate font-mono text-xs text-zinc-500">
                       /t/{tbl.qr_token}
                     </p>
                   </div>
@@ -748,7 +750,7 @@ export const ManagerDashboardPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openQrModal(tbl)}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#171717] px-3 text-xs font-bold text-white hover:bg-[#C83E1B]"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E5A024] px-3 text-xs font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
                     >
                       <QrCode className="h-4 w-4" />
                       <span>QR / PNG</span>
@@ -757,10 +759,10 @@ export const ManagerDashboardPage: React.FC = () => {
                       type="button"
                       onClick={() => copyTableUrl(tbl)}
                       aria-label={`Copy link for ${tbl.label}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E7E0D5] px-2.5 text-xs font-bold hover:bg-stone-100"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/12 bg-[#1c1c23] px-2.5 text-xs font-bold text-white hover:border-[#E5A024]/50"
                     >
                       {copiedId === tbl.id ? (
-                        <Check className="h-4 w-4 text-emerald-700" />
+                        <Check className="h-4 w-4 text-emerald-400" />
                       ) : (
                         <Copy className="h-4 w-4" />
                       )}
@@ -770,7 +772,7 @@ export const ManagerDashboardPage: React.FC = () => {
                       onClick={() => handleRegenerateToken(tbl)}
                       title="Regenerate QR token"
                       aria-label={`Regenerate QR token for ${tbl.label}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-2.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E5A024]/40 bg-[#E5A024]/15 px-2.5 text-xs font-bold text-[#F5C55B] hover:bg-[#E5A024]/25"
                     >
                       <RefreshCw className="h-4 w-4" />
                     </button>
@@ -794,10 +796,10 @@ export const ManagerDashboardPage: React.FC = () => {
                       setReportPeriod(p);
                       loadAll(p);
                     }}
-                    className={`min-h-[42px] rounded-full px-4 text-xs font-bold capitalize ${
+                    className={`min-h-[42px] rounded-full px-4 text-xs font-bold capitalize transition ${
                       reportPeriod === p
-                        ? 'bg-[#171717] text-white'
-                        : 'border border-[#E7E0D5] bg-white text-[#171717]'
+                        ? 'bg-[#E5A024] text-[#0f0f12]'
+                        : 'border border-white/10 bg-[#17171c] text-zinc-200 hover:border-[#E5A024]/50'
                     }`}
                   >
                     {p === 'today' ? 'Today' : p === 'week' ? 'Last 7 Days' : 'Last 30 Days'}
@@ -807,7 +809,7 @@ export const ManagerDashboardPage: React.FC = () => {
 
               <a
                 href={`/api/admin/reports/export?period=${reportPeriod}`}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-[#0f0f12] hover:bg-emerald-400"
               >
                 <Download className="h-4 w-4" />
                 <span>Export CSV (Excel)</span>
@@ -815,47 +817,47 @@ export const ManagerDashboardPage: React.FC = () => {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-3xl border border-[#E7E0D5] bg-white p-5">
-                <p className="text-xs font-bold text-stone-500 uppercase">Valid Orders</p>
-                <p className="font-display mt-2 text-3xl font-bold">{report.summary.valid_orders}</p>
-                <p className="mt-1 text-xs text-stone-500">
+              <div className="luxury-card rounded-[22px] p-5">
+                <p className="text-xs font-bold text-zinc-400 uppercase">Valid Orders</p>
+                <p className="font-display mt-2 text-3xl font-bold text-white">{report.summary.valid_orders}</p>
+                <p className="mt-1 text-xs text-zinc-500">
                   {report.summary.cancelled_orders} cancelled
                 </p>
               </div>
-              <div className="rounded-3xl border border-[#E7E0D5] bg-white p-5">
-                <p className="text-xs font-bold text-stone-500 uppercase">Total Sales</p>
-                <p className="font-display mt-2 text-3xl font-bold text-[#C83E1B]">
+              <div className="luxury-card rounded-[22px] p-5">
+                <p className="text-xs font-bold text-zinc-400 uppercase">Total Sales</p>
+                <p className="font-display mt-2 text-3xl font-bold text-[#E5A024]">
                   {formatMoney(report.summary.total_sales, currency)}
                 </p>
               </div>
-              <div className="rounded-3xl border border-[#E7E0D5] bg-white p-5">
-                <p className="text-xs font-bold text-stone-500 uppercase">Avg Order Value</p>
-                <p className="font-display mt-2 text-3xl font-bold">
+              <div className="luxury-card rounded-[22px] p-5">
+                <p className="text-xs font-bold text-zinc-400 uppercase">Avg Order Value</p>
+                <p className="font-display mt-2 text-3xl font-bold text-white">
                   {formatMoney(report.summary.avg_order_value, currency)}
                 </p>
               </div>
-              <div className="rounded-3xl border border-[#E7E0D5] bg-white p-5">
-                <p className="text-xs font-bold text-stone-500 uppercase">Waiter Requests</p>
-                <p className="font-display mt-2 text-3xl font-bold">
+              <div className="luxury-card rounded-[22px] p-5">
+                <p className="text-xs font-bold text-zinc-400 uppercase">Waiter Requests</p>
+                <p className="font-display mt-2 text-3xl font-bold text-white">
                   {report.summary.total_waiter_calls}
                 </p>
-                <p className="mt-1 text-xs text-stone-500">
+                <p className="mt-1 text-xs text-zinc-500">
                   {report.summary.pending_waiter_calls} currently pending
                 </p>
               </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-3xl border border-[#E7E0D5] bg-white p-5">
-                <h3 className="font-display text-lg font-bold">Best-Selling Items</h3>
+              <div className="luxury-card rounded-[22px] p-5">
+                <h3 className="font-display text-lg font-bold text-white">Best-Selling Items</h3>
                 {report.bestSelling.length === 0 ? (
-                  <p className="mt-3 text-sm text-stone-500">No sales recorded in this period yet.</p>
+                  <p className="mt-3 text-sm text-zinc-400">No sales recorded in this period yet.</p>
                 ) : (
                   <div className="mt-4 space-y-3">
                     {report.bestSelling.map((row) => (
                       <div key={row.name} className="flex items-center justify-between text-sm">
-                        <span className="font-semibold text-[#171717]">{row.name}</span>
-                        <span className="font-display font-bold text-stone-700">
+                        <span className="font-semibold text-white">{row.name}</span>
+                        <span className="font-display font-bold text-[#E5A024]">
                           {row.total_qty} sold · {formatMoney(row.total_revenue, currency)}
                         </span>
                       </div>
@@ -864,26 +866,26 @@ export const ManagerDashboardPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="rounded-3xl border border-[#E7E0D5] bg-white p-5">
-                <h3 className="font-display text-lg font-bold">Busiest Hours</h3>
+              <div className="luxury-card rounded-[22px] p-5">
+                <h3 className="font-display text-lg font-bold text-white">Busiest Hours</h3>
                 {report.busiestHours.length === 0 ? (
-                  <p className="mt-3 text-sm text-stone-500">No hourly order data yet.</p>
+                  <p className="mt-3 text-sm text-zinc-400">No hourly order data yet.</p>
                 ) : (
                   <div className="mt-4 space-y-2.5">
                     {report.busiestHours.map((h) => (
                       <div key={h.hour} className="flex items-center gap-3 text-sm">
-                        <span className="font-mono w-14 text-xs font-bold text-stone-600">
+                        <span className="font-mono w-14 text-xs font-bold text-zinc-400">
                           {h.hour}:00
                         </span>
-                        <div className="h-3 flex-1 overflow-hidden rounded-full bg-stone-100">
+                        <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/10">
                           <div
-                            className="h-full rounded-full bg-[#C83E1B]"
+                            className="h-full rounded-full bg-[#E5A024]"
                             style={{
                               width: `${Math.min(100, Math.max(12, h.order_count * 20))}%`,
                             }}
                           />
                         </div>
-                        <span className="font-display w-24 text-right text-xs font-bold">
+                        <span className="font-display w-24 text-right text-xs font-bold text-zinc-200">
                           {h.order_count} orders
                         </span>
                       </div>
@@ -900,15 +902,15 @@ export const ManagerDashboardPage: React.FC = () => {
           <section className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold">Staff &amp; Manager Accounts</h2>
-                <p className="text-sm text-stone-600">
+                <h2 className="font-display text-xl font-bold text-white">Staff &amp; Manager Accounts</h2>
+                <p className="text-sm text-zinc-400">
                   Create accounts, reset passwords, or disable access immediately.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setStaffModalOpen(true)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-[#C83E1B] px-5 py-2 text-sm font-bold text-white hover:bg-[#A53013]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-[#E5A024] px-5 py-2 text-sm font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Staff Account</span>
@@ -919,33 +921,33 @@ export const ManagerDashboardPage: React.FC = () => {
               {staffList.map((acc) => (
                 <div
                   key={acc.id}
-                  className="flex flex-col justify-between rounded-3xl border border-[#E7E0D5] bg-white p-5"
+                  className="luxury-card flex flex-col justify-between rounded-[22px] p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-lg font-bold">{acc.name}</span>
+                      <span className="font-display text-lg font-bold text-white">{acc.name}</span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase ${
                           acc.role === 'manager'
-                            ? 'bg-purple-100 text-purple-900'
-                            : 'bg-sky-100 text-sky-900'
+                            ? 'border-purple-400/40 bg-purple-500/15 text-purple-300'
+                            : 'border-sky-400/40 bg-sky-500/15 text-sky-300'
                         }`}
                       >
                         {acc.role}
                       </span>
                     </div>
-                    <p className="mt-1 font-mono text-xs text-stone-600">@{acc.username}</p>
-                    {acc.phone && <p className="text-xs text-stone-500">{acc.phone}</p>}
+                    <p className="mt-1 font-mono text-xs text-zinc-400">@{acc.username}</p>
+                    {acc.phone && <p className="text-xs text-zinc-500">{acc.phone}</p>}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#E7E0D5] pt-3">
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
                     <button
                       type="button"
                       onClick={() => {
                         setResetPwdUser(acc);
                         setNewPwdValue('');
                       }}
-                      className="min-h-[38px] flex-1 rounded-xl border border-[#E7E0D5] px-3 text-xs font-bold hover:bg-stone-100"
+                      className="min-h-[40px] flex-1 rounded-xl border border-white/12 bg-[#1c1c23] px-3 text-xs font-bold text-white hover:border-[#E5A024]/50"
                     >
                       Reset Password
                     </button>
@@ -953,10 +955,10 @@ export const ManagerDashboardPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleToggleStaffActive(acc)}
-                        className={`min-h-[38px] rounded-xl px-3 text-xs font-bold ${
+                        className={`min-h-[40px] rounded-xl border px-3 text-xs font-bold ${
                           acc.is_active
-                            ? 'bg-rose-50 text-rose-800 hover:bg-rose-100'
-                            : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                            ? 'border-rose-400/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25'
+                            : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
                         }`}
                       >
                         {acc.is_active ? 'Disable' : 'Enable'}
@@ -971,27 +973,27 @@ export const ManagerDashboardPage: React.FC = () => {
 
         {/* TAB 5: ACTIVITY LOG */}
         {tab === 'activity' && (
-          <section className="rounded-3xl border border-[#E7E0D5] bg-white p-5">
-            <h2 className="font-display mb-4 text-xl font-bold">Recent Activity Log</h2>
-            <div className="divide-y divide-[#E7E0D5]">
+          <section className="luxury-card rounded-[22px] p-5">
+            <h2 className="font-display mb-4 text-xl font-bold text-white">Recent Activity Log</h2>
+            <div className="divide-y divide-white/8">
               {logs.map((log) => (
                 <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                   <div>
-                    <span className="font-bold text-[#171717]">{log.actor_name}</span>{' '}
-                    <span className="rounded bg-stone-100 px-2 py-0.5 font-mono text-xs text-stone-700">
+                    <span className="font-bold text-white">{log.actor_name}</span>{' '}
+                    <span className="rounded border border-white/10 bg-white/10 px-2 py-0.5 font-mono text-xs text-[#F5C55B]">
                       {log.action}
                     </span>{' '}
-                    <span className="text-stone-600">
+                    <span className="text-zinc-400">
                       {log.entity} #{log.entity_id}
                     </span>
                     {(log.old_value || log.new_value) && (
-                      <p className="mt-0.5 text-xs text-stone-500">
+                      <p className="mt-0.5 text-xs text-zinc-500">
                         {log.old_value ? `${log.old_value} → ` : ''}
                         {log.new_value}
                       </p>
                     )}
                   </div>
-                  <span className="text-xs text-stone-500">{formatTimeAgo(log.created_at)}</span>
+                  <span className="text-xs text-zinc-500">{formatTimeAgo(log.created_at)}</span>
                 </div>
               ))}
             </div>
@@ -1002,105 +1004,105 @@ export const ManagerDashboardPage: React.FC = () => {
         {tab === 'settings' && (
           <form
             onSubmit={handleSaveSettings}
-            className="max-w-2xl space-y-4 rounded-3xl border border-[#E7E0D5] bg-white p-6"
+            className="luxury-card max-w-2xl space-y-4 rounded-[22px] p-6"
           >
-            <h2 className="font-display text-xl font-bold">Restaurant &amp; Payment Settings</h2>
+            <h2 className="font-display text-xl font-bold text-white">Restaurant &amp; Payment Settings</h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold">Restaurant Name</label>
+                <label className="mb-1 block text-xs font-bold text-zinc-300">Restaurant Name</label>
                 <input
                   type="text"
                   value={settings.restaurant_name || ''}
                   onChange={(e) => setSettings({ ...settings, restaurant_name: e.target.value })}
-                  className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">Tagline</label>
+                <label className="mb-1 block text-xs font-bold text-zinc-300">Tagline</label>
                 <input
                   type="text"
                   value={settings.tagline || ''}
                   onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-                  className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">Phone</label>
+                <label className="mb-1 block text-xs font-bold text-zinc-300">Phone</label>
                 <input
                   type="text"
                   value={settings.phone || ''}
                   onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
-                  className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">Currency Label</label>
+                <label className="mb-1 block text-xs font-bold text-zinc-300">Currency Label</label>
                 <input
                   type="text"
                   value={settings.currency_label || 'ETB'}
                   onChange={(e) => setSettings({ ...settings, currency_label: e.target.value })}
-                  className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold">Payment Instructions Shown to Customers</label>
+              <label className="mb-1 block text-xs font-bold text-zinc-300">Payment Instructions Shown to Customers</label>
               <textarea
                 rows={2}
                 value={settings.payment_instruction || ''}
                 onChange={(e) => setSettings({ ...settings, payment_instruction: e.target.value })}
-                className="w-full rounded-xl border border-[#E7E0D5] p-3 text-sm"
+                className="w-full rounded-xl border border-white/10 bg-[#1c1c23] p-3 text-sm text-white"
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold">Telebirr Display Details</label>
+                <label className="mb-1 block text-xs font-bold text-zinc-300">Telebirr Display Details</label>
                 <input
                   type="text"
                   value={settings.telebirr_account || ''}
                   onChange={(e) => setSettings({ ...settings, telebirr_account: e.target.value })}
-                  className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">CBE Account Details</label>
+                <label className="mb-1 block text-xs font-bold text-zinc-300">CBE Account Details</label>
                 <input
                   type="text"
                   value={settings.cbe_account || ''}
                   onChange={(e) => setSettings({ ...settings, cbe_account: e.target.value })}
-                  className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] px-3.5 text-sm"
+                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold">Menu Top Notice</label>
+              <label className="mb-1 block text-xs font-bold text-zinc-300">Menu Top Notice</label>
               <input
                 type="text"
                 value={settings.menu_notice || ''}
                 onChange={(e) => setSettings({ ...settings, menu_notice: e.target.value })}
-                className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] px-3.5 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white"
               />
             </div>
 
-            <label className="flex min-h-[44px] items-center gap-3 rounded-2xl border border-[#E7E0D5] bg-[#FAF7F2] px-4 py-2 text-sm font-bold">
+            <label className="flex min-h-[44px] items-center gap-3 rounded-2xl border border-white/10 bg-[#1c1c23] px-4 py-2 text-sm font-bold text-white">
               <input
                 type="checkbox"
                 checked={settings.service_open !== 'false'}
                 onChange={(e) =>
                   setSettings({ ...settings, service_open: e.target.checked ? 'true' : 'false' })
                 }
-                className="h-4 w-4 accent-[#C83E1B]"
+                className="h-4 w-4 accent-[#E5A024]"
               />
               <span>Service Open (allow customers to submit new QR orders)</span>
             </label>
 
             <button
               type="submit"
-              className="min-h-[48px] rounded-2xl bg-[#C83E1B] px-6 py-3 font-bold text-white hover:bg-[#A53013]"
+              className="min-h-[48px] rounded-2xl bg-[#E5A024] px-6 py-3 font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
             >
               Save Settings
             </button>
@@ -1116,12 +1118,12 @@ export const ManagerDashboardPage: React.FC = () => {
       >
         <form onSubmit={handleSaveItem} className="space-y-3.5">
           <div>
-            <label className="mb-1 block text-xs font-bold">Category</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Category</label>
             <select
               required
               value={itemForm.category_id}
               onChange={(e) => setItemForm({ ...itemForm, category_id: Number(e.target.value) })}
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -1132,28 +1134,28 @@ export const ManagerDashboardPage: React.FC = () => {
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold">Item Name (English)</label>
+              <label className="mb-1 block text-xs font-bold text-zinc-300">Item Name (English)</label>
               <input
                 type="text"
                 required
                 value={itemForm.name_en}
                 onChange={(e) => setItemForm({ ...itemForm, name_en: e.target.value })}
-                className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold">Item Name (Amharic)</label>
+              <label className="mb-1 block text-xs font-bold text-zinc-300">Item Name (Amharic)</label>
               <input
                 type="text"
                 value={itemForm.name_am}
                 onChange={(e) => setItemForm({ ...itemForm, name_am: e.target.value })}
-                className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
               />
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold">Price ({currency})</label>
+              <label className="mb-1 block text-xs font-bold text-zinc-300">Price ({currency})</label>
               <input
                 type="number"
                 step="0.01"
@@ -1161,11 +1163,11 @@ export const ManagerDashboardPage: React.FC = () => {
                 required
                 value={itemForm.price}
                 onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })}
-                className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold">Photo URL or Upload (optional)</label>
+              <label className="mb-1 block text-xs font-bold text-zinc-300">Photo URL or Upload (optional)</label>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -1173,10 +1175,10 @@ export const ManagerDashboardPage: React.FC = () => {
                   onChange={(e) => setItemForm({ ...itemForm, image_url: e.target.value })}
                   readOnly={itemForm.image_url.startsWith('data:image/')}
                   placeholder="https://... or upload"
-                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white placeholder:text-zinc-500"
                 />
-                <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#171717] bg-[#FAF7F2] px-3 text-xs font-bold text-[#171717] hover:bg-stone-200">
-                  <ImagePlus className="h-4 w-4 text-[#C83E1B]" />
+                <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#E5A024]/40 bg-[#E5A024]/15 px-3 text-xs font-bold text-[#F5C55B] hover:bg-[#E5A024]/25">
+                  <ImagePlus className="h-4 w-4 text-[#E5A024]" />
                   <span>Upload</span>
                   <input
                     type="file"
@@ -1214,17 +1216,17 @@ export const ManagerDashboardPage: React.FC = () => {
                 </label>
               </div>
               {itemForm.image_url && (
-                <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#E7E0D5] bg-white p-2">
+                <div className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 bg-[#1c1c23] p-2">
                   <img
                     src={itemForm.image_url}
                     alt="Item preview"
                     className="h-12 w-12 rounded-lg object-cover"
                   />
-                  <span className="flex-1 truncate text-xs text-stone-600">Preview</span>
+                  <span className="flex-1 truncate text-xs text-zinc-400">Preview</span>
                   <button
                     type="button"
                     onClick={() => setItemForm({ ...itemForm, image_url: '' })}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-rose-700 hover:bg-rose-50"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-rose-300 hover:bg-rose-500/15"
                     aria-label="Remove item photo"
                   >
                     <X className="h-4 w-4" />
@@ -1234,57 +1236,57 @@ export const ManagerDashboardPage: React.FC = () => {
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold">Description</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Description</label>
             <textarea
               rows={2}
               value={itemForm.description}
               onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
-              className="w-full rounded-xl border border-[#E7E0D5] bg-white p-3 text-sm"
+              className="w-full rounded-xl border border-white/10 bg-[#1c1c23] p-3 text-sm text-white"
             />
           </div>
-          <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
-            <label className="flex items-center gap-2 rounded-xl border border-[#E7E0D5] bg-white p-2.5">
+          <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-zinc-200">
+            <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#1c1c23] p-2.5">
               <input
                 type="checkbox"
                 checked={itemForm.is_available}
                 onChange={(e) => setItemForm({ ...itemForm, is_available: e.target.checked })}
-                className="accent-[#C83E1B]"
+                className="accent-[#E5A024]"
               />
               <span>Available now</span>
             </label>
-            <label className="flex items-center gap-2 rounded-xl border border-[#E7E0D5] bg-white p-2.5">
+            <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#1c1c23] p-2.5">
               <input
                 type="checkbox"
                 checked={itemForm.is_active}
                 onChange={(e) => setItemForm({ ...itemForm, is_active: e.target.checked })}
-                className="accent-[#C83E1B]"
+                className="accent-[#E5A024]"
               />
               <span>Visible on menu</span>
             </label>
-            <label className="flex items-center gap-2 rounded-xl border border-[#E7E0D5] bg-white p-2.5">
+            <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#1c1c23] p-2.5">
               <input
                 type="checkbox"
                 checked={itemForm.is_addon}
                 onChange={(e) => setItemForm({ ...itemForm, is_addon: e.target.checked })}
-                className="accent-[#C83E1B]"
+                className="accent-[#E5A024]"
               />
               <span>Use as Add-on</span>
             </label>
-            <label className="flex items-center gap-2 rounded-xl border border-[#E7E0D5] bg-white p-2.5">
+            <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#1c1c23] p-2.5">
               <input
                 type="checkbox"
                 checked={itemForm.needs_price_confirm}
                 onChange={(e) =>
                   setItemForm({ ...itemForm, needs_price_confirm: e.target.checked })
                 }
-                className="accent-[#C83E1B]"
+                className="accent-[#E5A024]"
               />
               <span>Needs price confirm *</span>
             </label>
           </div>
           <button
             type="submit"
-            className="min-h-[48px] w-full rounded-2xl bg-[#C83E1B] font-bold text-white hover:bg-[#A53013]"
+            className="min-h-[48px] w-full rounded-2xl bg-[#E5A024] font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
           >
             {editingItem ? 'Save Changes' : 'Create Menu Item'}
           </button>
@@ -1299,27 +1301,27 @@ export const ManagerDashboardPage: React.FC = () => {
       >
         <form onSubmit={handleCreateCategory} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-bold">Category Name (English)</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Category Name (English)</label>
             <input
               type="text"
               required
               value={catForm.name_en}
               onChange={(e) => setCatForm({ ...catForm, name_en: e.target.value })}
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold">Category Name (Amharic)</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Category Name (Amharic)</label>
             <input
               type="text"
               value={catForm.name_am}
               onChange={(e) => setCatForm({ ...catForm, name_am: e.target.value })}
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             />
           </div>
           <button
             type="submit"
-            className="min-h-[48px] w-full rounded-2xl bg-[#C83E1B] font-bold text-white"
+            className="min-h-[48px] w-full rounded-2xl bg-[#E5A024] font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
           >
             Create Category
           </button>
@@ -1337,15 +1339,15 @@ export const ManagerDashboardPage: React.FC = () => {
             <img
               src={qrPreview.dataUrl}
               alt={`Panda House branded QR card for ${qrPreview.table.label}`}
-              className="mx-auto max-h-[440px] w-auto rounded-3xl shadow-lg"
+              className="mx-auto max-h-[440px] w-auto rounded-3xl border border-white/10 shadow-2xl"
             />
-            <p className="break-all rounded-xl bg-white p-2.5 font-mono text-xs text-stone-600">
+            <p className="break-all rounded-xl border border-white/10 bg-[#1c1c23] p-2.5 font-mono text-xs text-zinc-400">
               {qrPreview.url}
             </p>
             <a
               href={qrPreview.dataUrl}
               download={`panda-house-${qrPreview.table.label.toLowerCase().replace(/\s+/g, '-')}-card.png`}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C83E1B] font-bold text-white hover:bg-[#A53013]"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E5A024] font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
             >
               <Download className="h-4 w-4" />
               <span>Download QR Card PNG</span>
@@ -1362,53 +1364,53 @@ export const ManagerDashboardPage: React.FC = () => {
       >
         <form onSubmit={handleCreateStaff} className="space-y-3.5">
           <div>
-            <label className="mb-1 block text-xs font-bold">Full Name</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Full Name</label>
             <input
               type="text"
               required
               value={staffForm.name}
               onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })}
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold">Username</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Username</label>
             <input
               type="text"
               required
               value={staffForm.username}
               onChange={(e) => setStaffForm({ ...staffForm, username: e.target.value })}
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold">Phone (optional)</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Phone (optional)</label>
             <input
               type="text"
               value={staffForm.phone}
               onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })}
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold">Initial Password (min 6 chars)</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Initial Password (min 6 chars)</label>
             <input
               type="password"
               required
               minLength={6}
               value={staffForm.password}
               onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })}
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold">Role</label>
+            <label className="mb-1 block text-xs font-bold text-zinc-300">Role</label>
             <select
               value={staffForm.role}
               onChange={(e) =>
                 setStaffForm({ ...staffForm, role: e.target.value as 'staff' | 'manager' })
               }
-              className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3 text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3 text-sm text-white"
             >
               <option value="staff">Staff (Waiter / Kitchen / Cashier)</option>
               <option value="manager">Manager (Full Access)</option>
@@ -1416,7 +1418,7 @@ export const ManagerDashboardPage: React.FC = () => {
           </div>
           <button
             type="submit"
-            className="min-h-[48px] w-full rounded-2xl bg-[#C83E1B] font-bold text-white"
+            className="min-h-[48px] w-full rounded-2xl bg-[#E5A024] font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
           >
             Create Account
           </button>
@@ -1437,11 +1439,11 @@ export const ManagerDashboardPage: React.FC = () => {
             value={newPwdValue}
             onChange={(e) => setNewPwdValue(e.target.value)}
             placeholder="Enter new password (min 6 chars)"
-            className="min-h-[46px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3.5 text-sm"
+            className="min-h-[46px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 text-sm text-white placeholder:text-zinc-500"
           />
           <button
             type="submit"
-            className="min-h-[48px] w-full rounded-2xl bg-[#171717] font-bold text-white"
+            className="min-h-[48px] w-full rounded-2xl bg-[#E5A024] font-bold text-[#0f0f12] hover:bg-[#F2B43B]"
           >
             Update Password
           </button>

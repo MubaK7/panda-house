@@ -77,8 +77,8 @@ export const OrderTrackingPage: React.FC = () => {
   if (loading) {
     return (
       <div className="mx-auto max-w-lg space-y-4 px-4 py-10">
-        <div className="h-44 animate-pulse rounded-3xl bg-stone-200" />
-        <div className="h-56 animate-pulse rounded-3xl bg-stone-200" />
+        <div className="h-44 animate-pulse rounded-[20px] bg-white/6" />
+        <div className="h-56 animate-pulse rounded-[20px] bg-white/6" />
       </div>
     );
   }
@@ -86,11 +86,11 @@ export const OrderTrackingPage: React.FC = () => {
   if (error || !order) {
     return (
       <div className="mx-auto max-w-lg px-4 py-12 text-center">
-        <div className="rounded-3xl border border-[#E7E0D5] bg-white p-8">
-          <p className="font-display text-xl font-bold text-rose-700">{error || 'Order not found'}</p>
+        <div className="luxury-card rounded-[22px] p-8">
+          <p className="font-display text-xl font-bold text-rose-300">{error || 'Order not found'}</p>
           <Link
             to={`/t/${encodeURIComponent(token)}`}
-            className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#171717] px-6 py-3 font-bold text-white"
+            className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#E5A024] px-6 py-3 font-bold text-[#0f0f12]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>{t(lang, 'backToMenu')}</span>
@@ -101,14 +101,14 @@ export const OrderTrackingPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] pb-16">
-      <header className="border-b border-[#E7E0D5] bg-white">
+    <div className="dark-grid-bg min-h-dvh bg-[#0f0f12] pb-16 text-[#f5f5f7]">
+      <header className="border-b border-white/8 bg-[#0f0f12]/90">
         <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
             <PandaLogo size={36} />
             <div>
-              <h1 className="font-display text-base font-bold">{settings.restaurant_name || 'Panda House'}</h1>
-              <span className="text-xs font-semibold text-stone-500">{order.table_label}</span>
+              <h1 className="font-display text-base font-bold text-white">{settings.restaurant_name || 'Panda House'}</h1>
+              <span className="text-xs font-semibold text-[#E5A024]">{order.table_label}</span>
             </div>
           </div>
           <LanguageToggle lang={lang} onChange={setLang} />
@@ -116,27 +116,27 @@ export const OrderTrackingPage: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-lg space-y-5 px-4 pt-6">
-        <section className="rounded-3xl border border-[#E7E0D5] bg-white p-6 text-center shadow-xs">
+        <section className="luxury-card rounded-[22px] p-6 text-center">
           {order.status === 'cancelled' ? (
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-rose-400/30 bg-rose-500/15 text-rose-300">
               <XCircle className="h-8 w-8" />
             </div>
           ) : (
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/15 text-emerald-300">
               <CheckCircle2 className="h-8 w-8" />
             </div>
           )}
 
-          <p className="text-xs font-bold tracking-wider text-stone-500 uppercase">
+          <p className="text-xs font-bold tracking-wider text-zinc-400 uppercase">
             {order.table_label} · {formatClockTime(order.placed_at)}
           </p>
-          <h2 className="font-display mt-1 text-2xl font-bold text-[#171717]">
+          <h2 className="font-display mt-1 text-2xl font-bold text-white">
             {order.status === 'cancelled' ? t(lang, 'statusCancelled') : t(lang, 'orderSent')}
           </h2>
-          <p className="mt-1 font-mono text-sm font-bold text-[#C83E1B]">
+          <p className="mt-1 font-mono text-sm font-bold text-[#E5A024]">
             Order #{order.order_no}
           </p>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-2 text-sm text-zinc-400">
             {order.status === 'cancelled'
               ? order.cancelled_reason || 'This order was cancelled by staff.'
               : t(lang, 'orderSentDesc')}
@@ -144,8 +144,8 @@ export const OrderTrackingPage: React.FC = () => {
 
           <div className="mt-4 flex items-center justify-center gap-2">
             <StatusBadge status={order.status} />
-            <span className="inline-flex items-center gap-1 text-xs text-stone-500">
-              <RefreshCw className={`h-3 w-3 ${liveMode === 'live' ? 'text-emerald-600' : ''}`} />
+            <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
+              <RefreshCw className={`h-3 w-3 ${liveMode === 'live' ? 'text-emerald-400' : ''}`} />
               {liveMode === 'live' ? 'Live updates' : 'Auto-refreshing'}
             </span>
           </div>
@@ -158,12 +158,12 @@ export const OrderTrackingPage: React.FC = () => {
                   <div key={step.status} className="space-y-1.5">
                     <div
                       className={`h-2 rounded-full transition-colors ${
-                        reached ? 'bg-[#C83E1B]' : 'bg-stone-200'
+                        reached ? 'bg-[#E5A024]' : 'bg-white/10'
                       }`}
                     />
                     <span
                       className={`block text-[11px] font-semibold ${
-                        reached ? 'text-[#171717]' : 'text-stone-400'
+                        reached ? 'text-white' : 'text-zinc-500'
                       }`}
                     >
                       {t(lang, step.labelKey)}
@@ -175,32 +175,32 @@ export const OrderTrackingPage: React.FC = () => {
           )}
         </section>
 
-        <section className="rounded-3xl border border-[#E7E0D5] bg-white p-5 shadow-xs">
+        <section className="luxury-card rounded-[22px] p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-display text-base font-bold text-[#171717]">Order Summary</h3>
-            <span className="inline-flex items-center gap-1 text-xs text-stone-500">
+            <h3 className="font-display text-base font-bold text-white">Order Summary</h3>
+            <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
               <Clock className="h-3.5 w-3.5" />
               {formatClockTime(order.placed_at)}
             </span>
           </div>
 
-          <div className="divide-y divide-[#E7E0D5]">
+          <div className="divide-y divide-white/8">
             {order.items.map((item) => (
               <div key={item.id} className="flex justify-between gap-3 py-2.5 text-sm">
                 <div>
-                  <p className="font-semibold text-[#171717]">
+                  <p className="font-semibold text-white">
                     {item.quantity} × {item.name_snapshot}
                   </p>
                   {item.addons.length > 0 && (
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-zinc-400">
                       + {item.addons.map((a) => a.name).join(', ')}
                     </p>
                   )}
                   {item.note && (
-                    <p className="text-xs font-medium text-[#A53013]">Note: {item.note}</p>
+                    <p className="text-xs font-medium text-[#F5C55B]">Note: {item.note}</p>
                   )}
                 </div>
-                <span className="font-display shrink-0 font-bold text-[#171717]">
+                <span className="font-display shrink-0 font-bold text-white">
                   {formatMoney(item.line_total, currency)}
                 </span>
               </div>
@@ -208,14 +208,14 @@ export const OrderTrackingPage: React.FC = () => {
           </div>
 
           {order.customer_note && (
-            <div className="mt-3 rounded-xl bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-stone-700">
-              <strong>Kitchen note:</strong> {order.customer_note}
+            <div className="mt-3 rounded-xl border border-white/8 bg-[#1c1c23] px-3.5 py-2.5 text-xs text-zinc-300">
+              <strong className="text-white">Kitchen note:</strong> {order.customer_note}
             </div>
           )}
 
-          <div className="mt-4 flex items-center justify-between border-t border-[#E7E0D5] pt-3">
-            <span className="font-bold text-stone-700">{t(lang, 'total')}</span>
-            <span className="font-display text-xl font-bold text-[#C83E1B]">
+          <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+            <span className="font-bold text-zinc-300">{t(lang, 'total')}</span>
+            <span className="font-display text-xl font-bold text-[#E5A024]">
               {formatMoney(order.total, currency)}
             </span>
           </div>
@@ -224,7 +224,7 @@ export const OrderTrackingPage: React.FC = () => {
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <Link
             to={`/t/${encodeURIComponent(token)}`}
-            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#171717] px-5 py-3 font-bold text-white transition hover:bg-stone-800"
+            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#E5A024] px-5 py-3 font-bold text-[#0f0f12] transition hover:bg-[#F2B43B]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>{t(lang, 'orderAnother')}</span>
@@ -236,9 +236,9 @@ export const OrderTrackingPage: React.FC = () => {
               setWaiterMode('waiter');
               setWaiterOpen(true);
             }}
-            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[#171717] bg-white px-5 py-3 font-bold text-[#171717] transition hover:bg-stone-100"
+            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-[#17171c] px-5 py-3 font-bold text-white transition hover:border-[#E5A024]/60"
           >
-            <BellRing className="h-4 w-4 text-[#C83E1B]" />
+            <BellRing className="h-4 w-4 text-[#E5A024]" />
             <span>{t(lang, 'callWaiter')}</span>
           </button>
 
@@ -248,9 +248,9 @@ export const OrderTrackingPage: React.FC = () => {
               setWaiterMode('bill');
               setWaiterOpen(true);
             }}
-            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-emerald-700 bg-emerald-50 px-5 py-3 font-bold text-emerald-900 transition hover:bg-emerald-100"
+            className="flex min-h-[50px] flex-1 items-center justify-center gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-5 py-3 font-bold text-emerald-300 transition hover:bg-emerald-500/25"
           >
-            <Receipt className="h-4 w-4 text-emerald-700" />
+            <Receipt className="h-4 w-4 text-emerald-300" />
             <span>{t(lang, 'requestBill')}</span>
           </button>
         </div>

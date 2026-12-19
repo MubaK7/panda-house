@@ -29,7 +29,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -40,15 +40,15 @@ export const Modal: React.FC<ModalProps> = ({
         aria-hidden="true"
       />
       <div
-        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-[#FAF7F2] shadow-2xl sm:rounded-3xl ${maxWidthClass}`}
+        className={`relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-t-[20px] border border-white/10 bg-[#15151a] text-[#f5f5f7] shadow-[0_24px_80px_-16px_rgba(0,0,0,0.9)] sm:rounded-[20px] ${maxWidthClass}`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E7E0D5] bg-[#FAF7F2]/95 px-5 py-4 backdrop-blur-sm">
-          <h2 className="font-display text-lg font-bold text-[#171717]">{title}</h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#15151a]/95 px-5 py-4 backdrop-blur-md">
+          <h2 className="font-display text-lg font-bold text-[#f5f5f7]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E7E0D5] bg-white text-[#171717] transition hover:bg-[#EFE9DF] focus-visible:outline-2 focus-visible:outline-[#C83E1B]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#1e1e26] text-[#f5f5f7] transition hover:border-[#E5A024]/60 hover:text-[#E5A024]"
           >
             <X className="h-5 w-5" />
           </button>

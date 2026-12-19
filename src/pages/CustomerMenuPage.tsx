@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -156,7 +157,6 @@ export const CustomerMenuPage: React.FC = () => {
 
   const quickAddToCart = (item: MenuItem) => {
     if (!item.is_available || serviceClosed) return;
-    // Open customization modal if item has options or is a main food/drink category with add-ons
     if (item.options.length > 0 || (!item.is_addon && (data?.addons.length || 0) > 0)) {
       openCustomize(item);
       return;
@@ -237,12 +237,12 @@ export const CustomerMenuPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4 px-4 py-8">
-        <div className="h-16 animate-pulse rounded-2xl bg-stone-200" />
-        <div className="h-12 animate-pulse rounded-2xl bg-stone-200" />
-        <div className="space-y-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl bg-stone-200" />
+      <div className="mx-auto max-w-4xl space-y-4 px-4 py-8">
+        <div className="h-16 animate-pulse rounded-2xl bg-white/6" />
+        <div className="h-44 animate-pulse rounded-2xl bg-white/6" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-36 animate-pulse rounded-2xl bg-white/6" />
           ))}
         </div>
       </div>
@@ -251,40 +251,39 @@ export const CustomerMenuPage: React.FC = () => {
 
   if (loadError || !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-3xl border border-[#E7E0D5] bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+      <div className="flex min-h-dvh items-center justify-center bg-[#0f0f12] px-4">
+        <div className="luxury-card w-full max-w-md rounded-[22px] p-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#E5A024]/30 bg-[#E5A024]/15 text-[#E5A024]">
             <AlertTriangle className="h-7 w-7" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-[#171717]">
+          <h1 className="font-display text-2xl font-bold text-white">
             {t(lang, 'invalidQrTitle')}
           </h1>
-          <p className="mt-2 text-base text-stone-600">{loadError || t(lang, 'invalidQrDesc')}</p>
+          <p className="mt-2 text-base text-zinc-400">{loadError || t(lang, 'invalidQrDesc')}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="customer-menu min-h-dvh bg-[#FAF7F2] pb-36">
+    <div className="dark-grid-bg min-h-dvh bg-[#0f0f12] pb-36 text-[#f5f5f7]">
       <a
         href="#menu-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[#171717] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[#E5A024] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-[#0f0f12]"
       >
         Skip to menu
       </a>
+
       {/* Top Header */}
-      <header className="border-b border-[#171717] bg-[#FAF7F2]">
+      <header className="border-b border-white/8 bg-[#0f0f12]/90">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <PandaLogo size={40} className="shrink-0" />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="font-display truncate text-lg font-bold tracking-tight text-[#171717]">
-                  {data.settings.restaurant_name || 'Panda House'}
-                </h1>
-              </div>
-              <p className="truncate text-xs font-medium text-stone-600">
+              <h1 className="font-display truncate text-lg font-bold tracking-tight text-white">
+                {data.settings.restaurant_name || 'Panda House'}
+              </h1>
+              <p className="truncate text-xs font-medium text-zinc-400">
                 {data.settings.tagline || 'Home of Juicy Burgers'}
               </p>
             </div>
@@ -293,21 +292,20 @@ export const CustomerMenuPage: React.FC = () => {
           <div className="flex shrink-0 items-center gap-2">
             <span
               data-testid="table-badge"
-              className="font-display inline-flex min-h-[40px] items-center border border-[#171717] bg-[#171717] px-3.5 py-1.5 text-sm font-bold text-white"
+              className="font-display inline-flex min-h-[40px] items-center rounded-full border border-[#E5A024]/40 bg-[#E5A024]/15 px-3.5 py-1.5 text-sm font-bold text-[#F5C55B]"
             >
               {data.table.label}
             </span>
             <LanguageToggle lang={lang} onChange={setLang} />
           </div>
         </div>
-
       </header>
 
       {/* Sticky Search + Category Rail */}
-      <div className="sticky top-0 z-20 border-b border-[#171717] bg-[#FAF7F2]/95 backdrop-blur-sm">
+      <div className="sticky top-0 z-20 border-b border-white/8 bg-[#0f0f12]/90 backdrop-blur-xl">
         <div className="mx-auto max-w-4xl space-y-2.5 px-4 py-3 sm:px-6">
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#171717]" />
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               inputMode="search"
@@ -315,14 +313,14 @@ export const CustomerMenuPage: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t(lang, 'searchPlaceholder')}
               aria-label={t(lang, 'searchPlaceholder')}
-              className="min-h-[48px] w-full border border-[#171717] bg-white pr-12 pl-11 text-base text-[#171717] placeholder:text-stone-600 focus:border-[#C83E1B] focus:outline-none focus:ring-2 focus:ring-[#C83E1B]/30"
+              className="min-h-[48px] w-full rounded-2xl border border-white/10 bg-[#17171c] pr-12 pl-11 text-base text-white placeholder:text-zinc-500 focus:border-[#E5A024] focus:outline-none focus:ring-2 focus:ring-[#E5A024]/25"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-stone-700 hover:bg-stone-100"
+                className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -335,8 +333,8 @@ export const CustomerMenuPage: React.FC = () => {
               onClick={() => setSelectedCategoryId('all')}
               className={`min-h-[44px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                 selectedCategoryId === 'all'
-                  ? 'bg-[#C83E1B] text-white'
-                  : 'border border-[#171717] bg-[#FAF7F2] text-[#171717]'
+                  ? 'bg-[#E5A024] text-[#0f0f12]'
+                  : 'border border-white/10 bg-[#17171c] text-zinc-200 hover:border-[#E5A024]/50'
               }`}
             >
               {t(lang, 'allCategories')}
@@ -350,8 +348,8 @@ export const CustomerMenuPage: React.FC = () => {
                   onClick={() => setSelectedCategoryId(cat.id)}
                   className={`min-h-[44px] shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition ${
                     active
-                      ? 'bg-[#C83E1B] text-white'
-                      : 'border border-[#171717] bg-[#FAF7F2] text-[#171717]'
+                      ? 'bg-[#E5A024] text-[#0f0f12]'
+                      : 'border border-white/10 bg-[#17171c] text-zinc-200 hover:border-[#E5A024]/50'
                   }`}
                 >
                   {lang === 'am' && cat.name_am ? cat.name_am : cat.name_en}
@@ -363,61 +361,68 @@ export const CustomerMenuPage: React.FC = () => {
       </div>
 
       {/* Menu Sections */}
-      <main id="menu-main" className="mx-auto max-w-4xl px-4 pt-5 sm:px-6">
-        <section className="customer-hero mb-8 border-b border-[#171717] pb-6" aria-label="Panda House menu introduction">
+      <main id="menu-main" className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
+        <motion.section
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="luxury-card mb-9 overflow-hidden rounded-[22px] p-5 sm:p-6"
+          aria-label="Panda House menu introduction"
+        >
           <div className="grid items-center gap-5 sm:grid-cols-12">
             <div className="sm:col-span-7">
-              <p className="mb-2 text-xs font-black tracking-[0.18em] text-[#C83E1B] uppercase">
-                {data.table.label}
+              <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#E5A024] uppercase">
+                {data.table.label} · Dine-In Menu
               </p>
-              <h2 className="font-display text-[clamp(2.15rem,7.5vw,4.5rem)] leading-[0.88] font-black tracking-[-0.06em] text-[#171717] uppercase">
+              <h2 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.03em] text-white sm:text-4xl">
                 Hungry looks good on you.
               </h2>
               {data.settings.menu_notice && (
-                <p className="mt-4 border-l-4 border-[#C83E1B] pl-3 text-sm font-medium leading-relaxed text-stone-700">
+                <p className="mt-3 border-l-2 border-[#E5A024] pl-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">
                   {data.settings.menu_notice}
                 </p>
               )}
             </div>
             <div className="sm:col-span-5">
-              <div className="overflow-hidden rounded-2xl border-2 border-[#171717] bg-[#171717] shadow-md">
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0f0f12]">
                 <img
                   src="/images/hero-burger.jpg"
                   alt="Panda House signature double cheeseburger"
-                  className="h-44 w-full object-cover sm:h-52"
+                  className="h-44 w-full object-cover sm:h-48"
                 />
               </div>
             </div>
           </div>
           {serviceClosed && (
-            <div role="alert" className="mt-4 border-2 border-[#C83E1B] bg-[#FFF1EB] px-4 py-3 text-sm font-bold text-[#8E240B]">
+            <div role="alert" className="mt-4 rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-sm font-bold text-rose-200">
               {t(lang, 'servicePaused')}
             </div>
           )}
-        </section>
+        </motion.section>
+
         {groupedSections.length === 0 ? (
-          <div className="rounded-3xl border border-[#E7E0D5] bg-white p-10 text-center">
-            <UtensilsCrossed className="mx-auto h-10 w-10 text-stone-400" />
-            <p className="mt-3 text-base font-medium text-stone-600">
+          <div className="luxury-card rounded-[20px] p-10 text-center">
+            <UtensilsCrossed className="mx-auto h-10 w-10 text-zinc-500" />
+            <p className="mt-3 text-base font-medium text-zinc-400">
               No menu items match your search.
             </p>
           </div>
         ) : (
           groupedSections.map(({ category, items }, sectionIndex) => (
-            <section key={category.id} className="mb-9" aria-labelledby={`cat-${category.id}`}>
-              <div className="mb-4 flex items-end justify-between border-b-2 border-[#171717] pb-2">
+            <section key={category.id} className="mb-10" aria-labelledby={`cat-${category.id}`}>
+              <div className="mb-4 flex items-end justify-between border-b border-white/10 pb-2.5">
                 <h2
                   id={`cat-${category.id}`}
-                  className="font-display text-2xl font-black tracking-[-0.04em] text-[#171717] uppercase"
+                  className="font-display text-2xl font-bold tracking-tight text-white"
                 >
                   {lang === 'am' && category.name_am ? category.name_am : category.name_en}
                 </h2>
-                <span className="font-display text-xs font-black text-[#C83E1B]">
+                <span className="font-mono text-xs font-semibold text-[#E5A024]">
                   {String(sectionIndex + 1).padStart(2, '0')} / {items.length}
                 </span>
               </div>
 
-              <div className="menu-grid grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 {items.map((item, itemIndex) => {
                   const displayName =
                     lang === 'am' && item.name_am ? item.name_am : item.name_en;
@@ -427,12 +432,12 @@ export const CustomerMenuPage: React.FC = () => {
                   return (
                     <article
                       key={item.id}
-                      className={`menu-card flex gap-3.5 border p-4 transition ${
+                      className={`menu-card flex gap-3.5 rounded-[18px] border p-4 transition ${
                         unavailable
-                          ? 'border-stone-300 bg-stone-100 opacity-70'
+                          ? 'border-white/5 bg-[#131317] opacity-55'
                           : isPandaPick
-                            ? 'menu-card-featured border-[#171717] bg-[#FFF8F3]'
-                            : 'border-[#171717] bg-white'
+                            ? 'menu-card-featured luxury-card-hover'
+                            : 'luxury-card luxury-card-hover'
                       }`}
                     >
                       {item.image_url ? (
@@ -440,22 +445,22 @@ export const CustomerMenuPage: React.FC = () => {
                           src={item.image_url}
                           alt={displayName}
                           loading="lazy"
-                          className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                          className="h-22 w-22 shrink-0 rounded-xl border border-white/10 object-cover"
                         />
                       ) : null}
 
                       <div className="flex min-w-0 flex-1 flex-col justify-between">
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <h3 className="font-display text-base font-bold text-[#171717]">
+                            <h3 className="font-display text-base font-bold text-white">
                               {displayName}
                             </h3>
                             <div className="shrink-0 text-right">
-                              <span className="font-display text-base font-bold text-[#C83E1B]">
+                              <span className="font-display text-base font-bold text-[#E5A024]">
                                 {formatMoney(item.price, currency)}
                               </span>
                               {item.needs_price_confirm && (
-                                <span className="ml-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                                <span className="ml-1 inline-block rounded bg-[#E5A024]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#F5C55B]">
                                   *
                                 </span>
                               )}
@@ -463,24 +468,19 @@ export const CustomerMenuPage: React.FC = () => {
                           </div>
 
                           {item.description && (
-                            <p className="mt-1 text-sm leading-snug text-stone-600">
+                            <p className="mt-1.5 text-sm leading-snug text-zinc-400">
                               {item.description}
                             </p>
                           )}
-                          {isPandaPick && (
-                            <span className="mt-2 inline-block border border-[#C83E1B] px-2 py-0.5 text-[10px] font-black tracking-[0.12em] text-[#C83E1B] uppercase">
-                              Panda pick
-                            </span>
-                          )}
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between gap-2">
+                        <div className="mt-3.5 flex items-center justify-between gap-2">
                           {unavailable ? (
-                            <span className="inline-flex items-center rounded-full bg-stone-300 px-3 py-1 text-xs font-bold text-stone-800 uppercase">
+                            <span className="inline-flex items-center rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-bold text-zinc-300 uppercase">
                               {t(lang, 'soldOut')}
                             </span>
                           ) : (
-                            <span className="text-xs font-medium text-emerald-800">
+                            <span className="text-xs font-medium text-emerald-400">
                               {item.options.length > 0 ? 'Customizable' : t(lang, 'available')}
                             </span>
                           )}
@@ -489,7 +489,7 @@ export const CustomerMenuPage: React.FC = () => {
                             type="button"
                             disabled={unavailable || serviceClosed}
                             onClick={() => quickAddToCart(item)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#171717] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#C83E1B] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-[#E5A024] hover:text-[#0f0f12] disabled:cursor-not-allowed disabled:bg-white/5 disabled:text-zinc-500"
                           >
                             <Plus className="h-4 w-4" />
                             <span>{t(lang, 'add')}</span>
@@ -505,8 +505,8 @@ export const CustomerMenuPage: React.FC = () => {
         )}
       </main>
 
-      {/* Fixed Bottom Action Dock (Cart + Always-Visible Call Waiter & Request Bill) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E7E0D5] bg-white/95 px-3 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur-md sm:px-4">
+      {/* Fixed Dark-Glass Bottom Action Dock */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0f0f12]/90 px-3 py-3 shadow-[0_-12px_36px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex max-w-4xl items-center gap-2">
           <button
             type="button"
@@ -514,9 +514,9 @@ export const CustomerMenuPage: React.FC = () => {
               setWaiterModalMode('waiter');
               setWaiterModalOpen(true);
             }}
-            className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border-2 border-[#171717] bg-white px-3 py-2.5 text-xs font-bold text-[#171717] transition hover:bg-stone-100 sm:px-4 sm:text-sm"
+            className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-white/15 bg-[#1a1a22] px-3 py-2.5 text-xs font-bold text-white transition hover:border-[#E5A024]/60 sm:px-4 sm:text-sm"
           >
-            <BellRing className="h-4 w-4 text-[#C83E1B]" />
+            <BellRing className="h-4 w-4 text-[#E5A024]" />
             <span>{t(lang, 'callWaiter')}</span>
           </button>
 
@@ -526,9 +526,9 @@ export const CustomerMenuPage: React.FC = () => {
               setWaiterModalMode('bill');
               setWaiterModalOpen(true);
             }}
-            className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border-2 border-emerald-700 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100 sm:px-4 sm:text-sm"
+            className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-1.5 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-2.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 sm:px-4 sm:text-sm"
           >
-            <Receipt className="h-4 w-4 text-emerald-700" />
+            <Receipt className="h-4 w-4 text-emerald-300" />
             <span>{t(lang, 'requestBill')}</span>
           </button>
 
@@ -536,7 +536,7 @@ export const CustomerMenuPage: React.FC = () => {
             type="button"
             onClick={() => setCartOpen(true)}
             disabled={cartSummary.count === 0}
-            className="flex min-h-[50px] flex-1 items-center justify-between rounded-2xl bg-[#C83E1B] px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#A53013] disabled:bg-stone-300 disabled:text-stone-600 sm:px-5 sm:text-sm"
+            className="flex min-h-[50px] flex-1 items-center justify-between rounded-2xl bg-[#E5A024] px-3.5 py-2.5 text-xs font-bold text-[#0f0f12] shadow-lg transition hover:bg-[#F2B43B] disabled:bg-white/10 disabled:text-zinc-500 sm:px-5 sm:text-sm"
           >
             <span className="inline-flex items-center gap-1.5 sm:gap-2">
               <ShoppingBag className="h-4 w-4 shrink-0" />
@@ -567,15 +567,15 @@ export const CustomerMenuPage: React.FC = () => {
         {customizingItem && (
           <div className="space-y-5">
             <div className="flex items-baseline justify-between">
-              <p className="text-sm text-stone-600">{customizingItem.description}</p>
-              <span className="font-display shrink-0 pl-3 text-lg font-bold text-[#C83E1B]">
+              <p className="text-sm text-zinc-400">{customizingItem.description}</p>
+              <span className="font-display shrink-0 pl-3 text-lg font-bold text-[#E5A024]">
                 {formatMoney(customizingItem.price, currency)}
               </span>
             </div>
 
             {customizingItem.options.length > 0 && (
               <div>
-                <p className="mb-2 text-sm font-bold text-[#171717]">{t(lang, 'optionsLabel')}</p>
+                <p className="mb-2 text-sm font-bold text-white">{t(lang, 'optionsLabel')}</p>
                 <div className="flex flex-wrap gap-2">
                   {customizingItem.options.map((opt) => {
                     const selected = draftOptionIds.includes(opt.id);
@@ -592,14 +592,14 @@ export const CustomerMenuPage: React.FC = () => {
                         }
                         className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
                           selected
-                            ? 'border-[#C83E1B] bg-[#C83E1B]/10 text-[#8E240B]'
-                            : 'border-[#E7E0D5] bg-white text-[#171717]'
+                            ? 'border-[#E5A024] bg-[#E5A024]/15 text-[#F5C55B]'
+                            : 'border-white/10 bg-[#1c1c23] text-zinc-200 hover:border-white/25'
                         }`}
                       >
                         {selected && <Check className="h-4 w-4" />}
                         <span>{opt.label}</span>
                         {opt.priceDelta > 0 && (
-                          <span className="text-xs text-stone-500">
+                          <span className="text-xs text-zinc-400">
                             +{formatMoney(opt.priceDelta, currency)}
                           </span>
                         )}
@@ -612,7 +612,7 @@ export const CustomerMenuPage: React.FC = () => {
 
             {!customizingItem.is_addon && data.addons.length > 0 && (
               <div>
-                <p className="mb-2 text-sm font-bold text-[#171717]">{t(lang, 'addonsLabel')}</p>
+                <p className="mb-2 text-sm font-bold text-white">{t(lang, 'addonsLabel')}</p>
                 <div className="space-y-2">
                   {data.addons.map((addon) => {
                     const selected = draftAddonIds.includes(addon.id);
@@ -629,16 +629,16 @@ export const CustomerMenuPage: React.FC = () => {
                         }
                         className={`flex min-h-[46px] w-full items-center justify-between rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
                           selected
-                            ? 'border-[#C83E1B] bg-[#C83E1B]/10 text-[#8E240B]'
-                            : 'border-[#E7E0D5] bg-white text-[#171717]'
+                            ? 'border-[#E5A024] bg-[#E5A024]/15 text-[#F5C55B]'
+                            : 'border-white/10 bg-[#1c1c23] text-zinc-200 hover:border-white/25'
                         }`}
                       >
                         <span className="flex items-center gap-2">
                           <span
                             className={`flex h-5 w-5 items-center justify-center rounded border ${
                               selected
-                                ? 'border-[#C83E1B] bg-[#C83E1B] text-white'
-                                : 'border-stone-300'
+                                ? 'border-[#E5A024] bg-[#E5A024] text-[#0f0f12]'
+                                : 'border-white/25'
                             }`}
                           >
                             {selected && <Check className="h-3.5 w-3.5" />}
@@ -656,7 +656,7 @@ export const CustomerMenuPage: React.FC = () => {
             )}
 
             <div>
-              <label htmlFor="item-note" className="mb-1.5 block text-sm font-bold text-[#171717]">
+              <label htmlFor="item-note" className="mb-1.5 block text-sm font-bold text-white">
                 {t(lang, 'itemNoteLabel')}
               </label>
               <input
@@ -666,17 +666,17 @@ export const CustomerMenuPage: React.FC = () => {
                 value={draftNote}
                 onChange={(e) => setDraftNote(e.target.value)}
                 placeholder={t(lang, 'itemNotePlaceholder')}
-                className="min-h-[44px] w-full rounded-xl border border-[#E7E0D5] bg-white px-3.5 py-2 text-base text-[#171717] focus:border-[#C83E1B] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-[#1c1c23] px-3.5 py-2 text-base text-white placeholder:text-zinc-500 focus:border-[#E5A024] focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-[#E7E0D5] pt-4">
-              <div className="flex items-center gap-2 rounded-2xl border border-[#E7E0D5] bg-white p-1">
+            <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-4">
+              <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-[#1c1c23] p-1">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
                   onClick={() => setDraftQty((q) => Math.max(1, q - 1))}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl text-[#171717] hover:bg-stone-100"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-white hover:bg-white/10"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -687,7 +687,7 @@ export const CustomerMenuPage: React.FC = () => {
                   type="button"
                   aria-label="Increase quantity"
                   onClick={() => setDraftQty((q) => Math.min(30, q + 1))}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl text-[#171717] hover:bg-stone-100"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-white hover:bg-white/10"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -696,7 +696,7 @@ export const CustomerMenuPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleConfirmCustomize}
-                className="flex min-h-[48px] flex-1 items-center justify-between rounded-2xl bg-[#C83E1B] px-5 py-3 font-bold text-white transition hover:bg-[#A53013]"
+                className="flex min-h-[48px] flex-1 items-center justify-between rounded-2xl bg-[#E5A024] px-5 py-3 font-bold text-[#0f0f12] transition hover:bg-[#F2B43B]"
               >
                 <span>{t(lang, 'addToOrder')}</span>
                 <span className="font-display">
@@ -722,10 +722,10 @@ export const CustomerMenuPage: React.FC = () => {
         title={`${t(lang, 'yourOrder')} · ${data.table.label}`}
       >
         {cart.length === 0 ? (
-          <p className="py-8 text-center text-stone-600">{t(lang, 'emptyCart')}</p>
+          <p className="py-8 text-center text-zinc-400">{t(lang, 'emptyCart')}</p>
         ) : (
           <div className="space-y-4">
-            <div className="divide-y divide-[#E7E0D5] rounded-2xl border border-[#E7E0D5] bg-white">
+            <div className="divide-y divide-white/8 rounded-2xl border border-white/10 bg-[#1c1c23]">
               {cart.map((entry) => {
                 const unitPrice = calculateEntryUnitPrice(entry);
                 const addonNames = [
@@ -740,33 +740,33 @@ export const CustomerMenuPage: React.FC = () => {
                 return (
                   <div key={entry.key} className="flex items-start justify-between gap-3 p-3.5">
                     <div className="min-w-0 flex-1">
-                      <p className="font-display font-bold text-[#171717]">
+                      <p className="font-display font-bold text-white">
                         {lang === 'am' && entry.item.name_am
                           ? entry.item.name_am
                           : entry.item.name_en}
                       </p>
                       {addonNames.length > 0 && (
-                        <p className="mt-0.5 text-xs text-stone-600">+ {addonNames.join(', ')}</p>
+                        <p className="mt-0.5 text-xs text-zinc-400">+ {addonNames.join(', ')}</p>
                       )}
                       {entry.note && (
-                        <p className="mt-0.5 text-xs font-medium text-[#A53013]">
+                        <p className="mt-0.5 text-xs font-medium text-[#F5C55B]">
                           Note: {entry.note}
                         </p>
                       )}
-                      <p className="mt-1 text-sm font-semibold text-stone-700">
+                      <p className="mt-1 text-sm font-semibold text-zinc-200">
                         {formatMoney(unitPrice * entry.quantity, currency)}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 rounded-xl border border-[#E7E0D5] bg-[#FAF7F2] p-0.5">
+                    <div className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#15151a] p-0.5">
                       <button
                         type="button"
                         aria-label="Decrease item quantity"
                         onClick={() => updateCartQty(entry.key, -1)}
-                        className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10"
                       >
                         {entry.quantity === 1 ? (
-                          <Trash2 className="h-4 w-4 text-rose-600" />
+                          <Trash2 className="h-4 w-4 text-rose-400" />
                         ) : (
                           <Minus className="h-4 w-4" />
                         )}
@@ -778,7 +778,7 @@ export const CustomerMenuPage: React.FC = () => {
                         type="button"
                         aria-label="Increase item quantity"
                         onClick={() => updateCartQty(entry.key, 1)}
-                        className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
@@ -788,18 +788,18 @@ export const CustomerMenuPage: React.FC = () => {
               })}
             </div>
 
-            <label className="flex min-h-[44px] items-center gap-3 rounded-2xl border border-[#E7E0D5] bg-white px-4 py-2.5 text-sm font-semibold text-[#171717]">
+            <label className="flex min-h-[44px] items-center gap-3 rounded-2xl border border-white/10 bg-[#1c1c23] px-4 py-2.5 text-sm font-semibold text-white">
               <input
                 type="checkbox"
                 checked={isTakeaway}
                 onChange={(e) => setIsTakeaway(e.target.checked)}
-                className="h-4 w-4 accent-[#C83E1B]"
+                className="h-4 w-4 accent-[#E5A024]"
               />
               <span>{t(lang, 'takeawayToggle')}</span>
             </label>
 
             <div>
-              <label htmlFor="kitchen-note" className="mb-1.5 block text-sm font-bold text-[#171717]">
+              <label htmlFor="kitchen-note" className="mb-1.5 block text-sm font-bold text-white">
                 {t(lang, 'notesForKitchen')}
               </label>
               <textarea
@@ -809,29 +809,29 @@ export const CustomerMenuPage: React.FC = () => {
                 value={customerNote}
                 onChange={(e) => setCustomerNote(e.target.value)}
                 placeholder={t(lang, 'notesPlaceholder')}
-                className="w-full rounded-2xl border border-[#E7E0D5] bg-white px-4 py-3 text-base text-[#171717] focus:border-[#C83E1B] focus:outline-none"
+                className="w-full rounded-2xl border border-white/10 bg-[#1c1c23] px-4 py-3 text-base text-white placeholder:text-zinc-500 focus:border-[#E5A024] focus:outline-none"
               />
             </div>
 
             {data.settings.payment_instruction && (
-              <div className="rounded-2xl border border-[#E7E0D5] bg-white p-3.5 text-xs leading-relaxed text-stone-600">
-                <strong className="block text-[#171717]">Payment Info</strong>
+              <div className="rounded-2xl border border-white/10 bg-[#1c1c23] p-3.5 text-xs leading-relaxed text-zinc-400">
+                <strong className="block text-white">Payment Info</strong>
                 {data.settings.payment_instruction}
                 {data.settings.telebirr_enabled === 'true' && data.settings.telebirr_account && (
-                  <span className="mt-1 block">Telebirr: {data.settings.telebirr_account}</span>
+                  <span className="mt-1 block text-[#F5C55B]">Telebirr: {data.settings.telebirr_account}</span>
                 )}
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-[#E7E0D5] pt-3">
-              <span className="text-base font-bold text-stone-700">{t(lang, 'total')}</span>
-              <span className="font-display text-2xl font-bold text-[#171717]">
+            <div className="flex items-center justify-between border-t border-white/10 pt-3">
+              <span className="text-base font-bold text-zinc-300">{t(lang, 'total')}</span>
+              <span className="font-display text-2xl font-bold text-[#E5A024]">
                 {formatMoney(cartSummary.total, currency)}
               </span>
             </div>
 
             {orderError && (
-              <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              <div role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
                 {orderError}
               </div>
             )}
@@ -840,7 +840,7 @@ export const CustomerMenuPage: React.FC = () => {
               type="button"
               disabled={submittingOrder || serviceClosed}
               onClick={handlePlaceOrder}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#C83E1B] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#A53013] disabled:opacity-60"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E5A024] px-6 py-3.5 text-base font-bold text-[#0f0f12] shadow-lg transition hover:bg-[#F2B43B] disabled:opacity-60"
             >
               {submittingOrder && <Loader2 className="h-5 w-5 animate-spin" />}
               <span>{submittingOrder ? t(lang, 'placingOrder') : t(lang, 'placeOrder')}</span>
